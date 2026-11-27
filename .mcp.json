@@ -10,7 +10,7 @@
       "env": {},
       "directTools": true
     },
-    "bibliography-mcp": {
+    "zotero-mcp": {
       "type": "stdio",
       "directTools": true
     }

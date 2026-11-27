@@ -1,0 +1,7 @@
+[mcp_servers.r-btw]
+command = "Rscript"
+args = ["-e", "btw::btw_mcp_server(tools=btw::btw_tools(c('cran','docs','pkg','env','run','sessioninfo','ide')))"]
+
+[mcp_servers.zotero-mcp]
+command = "sh"
+args = ["-c", 'PATH="$PATH:$HOME/.local/share/uv/tools/zotero-mcp-server/bin" exec zotero-mcp']
