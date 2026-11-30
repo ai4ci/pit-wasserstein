@@ -15,6 +15,8 @@
 # - stringr
 # - testthat
 # - utils
+# suggests:
+# - rstudioapi
 # ---
 
 # Project output directory tools ----
