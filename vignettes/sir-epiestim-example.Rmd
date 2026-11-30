@@ -18,9 +18,11 @@ knitr::opts_chunk$set(
 
 ```{r setup}
 devtools::load_all(quiet = TRUE)
-library(tidyverse)
+library(ggplot2)
+library(dplyr)
+source("setup.R",local = TRUE)
 .gg_pedantic(size = 0.5)
-fig_dir = here::here("vignettes", "main", "fig")
+fig_dir = .here("vignettes", "main", "fig")
 set.seed(1001)
 ```
 
@@ -130,7 +132,7 @@ results = scenarios %>% dplyr::group_modify(function(d,g,...) {
   # Fit all five windows at one endpoint in this replicate.
 
   endpoint = sample(50-14,1) + 14 +25
-  starts = endpoint-c(2,4,7,10,14)
+  starts = endpoint-c(2,4,7,10,14)+1
   ends = rep(endpoint,length(starts))
   
   ee = suppressWarnings(EpiEstim::estimate_R(
@@ -148,7 +150,7 @@ results = scenarios %>% dplyr::group_modify(function(d,g,...) {
     # filter(obs>0) %>% 
     inner_join(
       ee$R %>% 
-        mutate(window = t_end-t_start) %>%
+        mutate(window = t_end-t_start+1) %>%
         select(time = t_end, window=window, mean=`Mean(R)`, sd = `Std(R)`), 
       by = "time"
     )
@@ -209,15 +211,15 @@ signif = tibble(
 
 ```{r}
 
-p5a = ggplot(plotdata, aes(x=max_obs,y=bias, colour=window))+
+p5a = ggplot(plotdata, aes(x=max_obs,y=bias, colour=window, fill=window))+
   geom_point()+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
   xlab("peak observed case count")+
-  ylab("bias")+
+  ylab("absolute bias")+
   geom_hline(yintercept = 0, linetype="solid")
 
-p5b = ggplot(plotdata, aes(x=max_obs, colour = window, y=B_pit))+
+p5b = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=B_pit))+
   geom_point()+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
@@ -228,7 +230,7 @@ p5b = ggplot(plotdata, aes(x=max_obs, colour = window, y=B_pit))+
   #+
   #scale_color_manual(values=list("TRUE"="blue","FALSE"="red"), guide=NULL)
 
-p5c = ggplot(plotdata, aes(x=max_obs, colour = window, y=D_pit))+
+p5c = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=D_pit))+
   geom_point()+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
@@ -241,7 +243,7 @@ p5c = ggplot(plotdata, aes(x=max_obs, colour = window, y=D_pit))+
   #+
   #scale_color_manual(values=list("TRUE"="blue","FALSE"="red"), guide=NULL)
 # 
-p5d = ggplot(plotdata, aes(x=max_obs, colour = window,y=U_pit))+
+p5d = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=U_pit))+
   geom_point()+
   geom_smooth(se=TRUE)+
   scale_x_log10()+

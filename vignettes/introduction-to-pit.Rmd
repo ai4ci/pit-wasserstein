@@ -19,9 +19,11 @@ knitr::opts_chunk$set(
 ```{r setup}
 # library(pitw)
 devtools::load_all()
-library(tidyverse)
+library(ggplot2)
+library(dplyr)
+source("setup.R",local = TRUE)
 .gg_pedantic()
-fig_dir = here::here("vignettes", "main", "fig")
+fig_dir = .here("vignettes", "main", "fig")
 ```
 
 We compare 100 predictive distributions with the same reference value.
