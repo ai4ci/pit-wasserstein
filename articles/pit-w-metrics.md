@@ -257,7 +257,7 @@ p2b = ggplot(
     alpha = 0.75
   ) +
   theme(aspect.ratio = 1) +
-  ylab("baseline\nPIT wasserstein")
+  ylab(expression(B[pit]))
 
 # Panel C: undirected PIT-Wasserstein
 
@@ -267,7 +267,7 @@ p3a = ggplot(
 ) +
   geom_point() +
   scale_x_log10() +
-  scale_color_viridis_c(name = "CI variation") +
+  scale_color_viridis_c(name = "ĸ (CI variation)") +
   xlab("estimator SD/error SD") +
   geom_hline(yintercept = 0) +
   geom_vline(xintercept = 1) +
@@ -300,7 +300,7 @@ p3a = ggplot(
     alpha = 0.75
   ) +
   theme(aspect.ratio = 1) +
-  ylab("undirected\nPIT wasserstein")
+  ylab(expression(U[pit])) #"undirected\nPIT wasserstein")
 
 # Panel D: directed PIT-Wasserstein
 
@@ -311,7 +311,7 @@ p3b = ggplot(
   geom_point() +
   scale_x_log10() +
   # facet_wrap(~sd_label)+
-  scale_color_viridis_c(name = "CI variation") +
+  scale_color_viridis_c(name = "ĸ (CI variation)") +
   xlab("estimator SD/error SD") +
   geom_hline(yintercept = 0) +
   geom_vline(xintercept = 1) +
@@ -354,7 +354,7 @@ p3b = ggplot(
     alpha = 0.75
   ) +
   theme(aspect.ratio = 1) +
-  ylab("directed\nPIT wasserstein")
+  ylab(expression(D[pit])) #"directed\nPIT wasserstein")
 
 ## Combined 4 panel plot
 
@@ -457,7 +457,7 @@ ggplot(
   ) +
   ylab("50% coverage probability") +
   theme(aspect.ratio = 1) +
-  scale_color_viridis_c(name = "CI variation") +
+  scale_color_viridis_c(name = "ĸ (CI variation)") +
   scale_x_log10() +
   coord_cartesian(ylim = c(0, 1)) +
   xlab("estimator SD/error SD")

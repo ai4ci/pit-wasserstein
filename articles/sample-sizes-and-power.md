@@ -131,8 +131,11 @@ plot1a = ggplot(scores, aes(y=B_pit, x = confidence, colour= bias, fill = bias))
   geom_boxplot(outliers=FALSE, alpha = 0.2)+
   geom_hline(data = crit_b, aes(yintercept = critical_0.05), linetype="dashed")+
   facet_wrap(~ n_predictions)+
-  ylab("Baseline pit-w")+
+  ylab(expression(B[pit])) #"Baseline pit-w")+
   xlab(NULL)
+#> <ggplot2::labels>List of 1
+#>  $ x: NULL
+#>  - attr(*, "class")= chr "gg"
 
 crit_d = pitw::d_pit_significance(NA, c(10,100,1000))
 
@@ -141,7 +144,7 @@ plot1b = ggplot(scores, aes(y=D_pit, x = confidence, colour= bias, fill = bias))
   geom_hline(data = crit_d, aes(yintercept = critical_0.05), linetype="dashed")+
   geom_hline(data = crit_d, aes(yintercept = -critical_0.05), linetype="dashed")+
   facet_wrap(~ n_predictions)+
-  ylab("Directed pit-w")+
+  ylab(expression(D[pit])) + #"Directed pit-w")+
   xlab(NULL)
 
 crit_u = pitw::u_pit_significance(NA, c(10,100,1000))
@@ -150,7 +153,7 @@ plot1c = ggplot(scores, aes(y=U_pit, x = confidence, colour= bias, fill = bias))
   geom_boxplot(outliers=FALSE, alpha = 0.2)+
   geom_hline(data = crit_u, aes(yintercept = critical_0.05), linetype="dashed")+
   facet_wrap(~ n_predictions)+
-  ylab("Undirected pit-w")+
+  ylab(expression(U[pit]))+ #"Undirected pit-w")+
   xlab(NULL)
 
 
@@ -295,7 +298,7 @@ plot2a = ggplot(plot_b, aes(y=q.0.5,ymin=q.0.05,ymax=q.0.95, x = samples))+
   geom_line(data=crit_b, mapping=aes(x=n_predictions, y=critical_0.05), linetype="dashed", inherit.aes = FALSE)+
   geom_ribbon(mapping=aes(fill=panel),alpha=0.2)+
   scale_x_log10(n.breaks=9)+
-  ylab("Baseline pit-w")+
+  ylab(expression(B[pit])) + #"Baseline pit-w")+
   .gg_narrow(45)
 
 plot_d = scores %>% ungroup() %>% group_by(samples, calibration, `(σₑ/σₛ)`, panel) %>% summarise(
@@ -317,7 +320,7 @@ plot2b = ggplot(plot_d, aes(y=q.0.5,ymin=q.0.025,ymax=q.0.975, x = samples))+
   geom_ribbon(mapping=aes(fill=panel),alpha=0.2)+
   geom_hline(yintercept = 0)+
   scale_x_log10(n.breaks=9)+
-  ylab("Directed pit-w")+
+  ylab(expression(D[pit])) + #"Directed pit-w")+
   .gg_narrow(45)
 
 plot_u = scores %>% ungroup() %>% group_by(samples, calibration, `(σₑ/σₛ)`, panel) %>% summarise(
@@ -337,7 +340,7 @@ plot2c = ggplot(plot_u, aes(y=q.0.5,ymin=q.0.05,ymax=q.0.95, x = samples))+
   geom_line(data=crit_u, mapping=aes(x=n_predictions, y=critical_0.05), linetype="dashed", inherit.aes = FALSE)+
   geom_ribbon(mapping=aes(fill=panel),alpha=0.2)+
   scale_x_log10(n.breaks=9)+
-  ylab("Undirected pit-w")+
+  ylab(expression(U[pit])) + #"Undirected pit-w")+
   .gg_narrow(45)
 
 plot2 = plot2a+plot2b+plot2c+patchwork::plot_annotation(tag_levels = "A")+patchwork::plot_layout(guides = "collect",axes="collect_x", ncol=3)&theme(legend.position = "bottom")
