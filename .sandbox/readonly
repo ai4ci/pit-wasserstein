@@ -20,8 +20,8 @@ $HOME/.local/bin/loom
 $HOME/.bun
 $HOME/Git/loom-cli
 
-# zotero cli for agents without a plugin
-$HOME/.local/bin/zotero-cli
+# zotero mcp for agents without a plugin
+$HOME/.local/bin/zotero-mcp
 $HOME/.local/share/uv/tools/zotero-mcp-server
 $HOME/.local/share/uv/python
 

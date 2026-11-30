@@ -11,6 +11,7 @@
       "directTools": true
     },
     "zotero-mcp": {
+      "command": "zotero-mcp",
       "type": "stdio",
       "directTools": true
     }
