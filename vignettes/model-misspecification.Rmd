@@ -19,7 +19,9 @@ knitr::opts_chunk$set(
 devtools::load_all()
 library(ggplot2)
 library(dplyr)
-source("setup.R",local = TRUE)
+library(tidyr)
+library(purrr)
+source(.here("vignettes/setup.R"))
 .gg_pedantic(size = 0.5)
 set.seed(1001)
 ```

@@ -38,6 +38,56 @@ test_that("p_l1_bridge unit test", {
 })
 
 # unit test end: p_l1_bridge ----
+# unit test start: b_pit_significance ----
+
+test_that("b_pit_significance unit test", {
+
+  # Automatically generated test case from roxygen @unit tag
+  # Do not edit here - follow the link to the source file.
+  # or navigate to topic with <F2>
+  F2 = b_pit_significance
+
+
+  # a calibrated forecaster sits near the null mean and is not significant
+  res = b_pit_significance(sqrt(2 * pi) / 8 / sqrt(100), 100)
+  testthat::expect_true(res$p_value > 0.3)
+  
+  # the 5% critical value has, by construction, a p value of 0.05
+  crit = b_pit_significance(0, 100)$critical_0.05
+  testthat::expect_equal(
+    b_pit_significance(crit, 100)$p_value,
+    0.05,
+    tolerance = 1e-5
+  )
+  
+  # the critical value scales as 1/sqrt(n)
+  testthat::expect_equal(
+    b_pit_significance(0, 400)$critical_0.05 * 2,
+    b_pit_significance(0, 100)$critical_0.05,
+    tolerance = 1e-6
+  )
+  
+  # and is strictly larger than the adjusted test's, which has estimated a
+  # location parameter from the same data
+  testthat::expect_true(
+    b_pit_significance(0, 100)$critical_0.05 > u_pit_significance(0, 100)$critical_0.05
+  )
+  
+  # vectorised over both arguments
+  testthat::expect_equal(
+    nrow(b_pit_significance(c(0.02, 0.09), c(76, 76))),
+    2L
+  )
+
+  # generates a failure if the overall test is failing with a link to the
+  # source of the unit test:
+  testthat::expect(rlang::caller_env(n = 2)$ok,
+    failure_message = "Source link for failing @unit test.",
+    srcref = srcref(srcfile("../../R/significance.R"), c(203, 1, 203+1, 1))
+  )
+})
+
+# unit test end: b_pit_significance ----
 # unit test start: u_pit_significance ----
 
 test_that("u_pit_significance unit test", {
@@ -131,54 +181,4 @@ test_that("d_pit_significance unit test", {
 })
 
 # unit test end: d_pit_significance ----
-# unit test start: b_pit_significance ----
-
-test_that("b_pit_significance unit test", {
-
-  # Automatically generated test case from roxygen @unit tag
-  # Do not edit here - follow the link to the source file.
-  # or navigate to topic with <F2>
-  F2 = b_pit_significance
-
-
-  # a calibrated forecaster sits near the null mean and is not significant
-  res = b_pit_significance(sqrt(2 * pi) / 8 / sqrt(100), 100)
-  testthat::expect_true(res$p_value > 0.3)
-  
-  # the 5% critical value has, by construction, a p value of 0.05
-  crit = b_pit_significance(0, 100)$critical_0.05
-  testthat::expect_equal(
-    b_pit_significance(crit, 100)$p_value,
-    0.05,
-    tolerance = 1e-5
-  )
-  
-  # the critical value scales as 1/sqrt(n)
-  testthat::expect_equal(
-    b_pit_significance(0, 400)$critical_0.05 * 2,
-    b_pit_significance(0, 100)$critical_0.05,
-    tolerance = 1e-6
-  )
-  
-  # and is strictly larger than the adjusted test's, which has estimated a
-  # location parameter from the same data
-  testthat::expect_true(
-    b_pit_significance(0, 100)$critical_0.05 > u_pit_significance(0, 100)$critical_0.05
-  )
-  
-  # vectorised over both arguments
-  testthat::expect_equal(
-    nrow(b_pit_significance(c(0.02, 0.09), c(76, 76))),
-    2L
-  )
-
-  # generates a failure if the overall test is failing with a link to the
-  # source of the unit test:
-  testthat::expect(rlang::caller_env(n = 2)$ok,
-    failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/significance.R"), c(203, 1, 203+1, 1))
-  )
-})
-
-# unit test end: b_pit_significance ----
 # end of unit tests ----

@@ -40,35 +40,4 @@ test_that(".test_dist unit test", {
 })
 
 # unit test end: .test_dist ----
-# unit test start: qgamma4 ----
-
-test_that(
-  "qgamma4 unit test",
-  {
-    # Automatically generated test case from roxygen @unit tag
-    # Do not edit here - follow the link to the source file.
-    # or navigate to topic with <F2>
-    F2 = qgamma4
-
-
-    testthat::expect_equal(pgamma4(
-      qgamma4(0.9, median = 2, kappa = 0.5),
-      median = 2,
-      kappa = 0.5
-    ), 0.9)
-
-    # generates a failure if the overall test is failing with a link to the
-    # source of the unit test:
-    testthat::expect(
-      rlang::caller_env(n = 2)$ok,
-      failure_message = "Source link for failing @unit test.",
-      srcref = srcref(
-        srcfile("../../R/import-standalone-distributions.R"),
-        c(1402, 1, 1402 + 1, 1)
-      )
-    )
-  }
-)
-
-# unit test end: qgamma4 ----
 # end of unit tests ----

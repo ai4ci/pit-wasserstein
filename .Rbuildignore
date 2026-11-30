@@ -14,3 +14,7 @@
 ^lakefile\.toml$
 ^lean-toolchain$
 ^proof$
+^_pkgdown.yml$
+^data-raw$
+^docs$
+^pkgdown$
