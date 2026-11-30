@@ -222,7 +222,7 @@ p5b = ggplot(plotdata, aes(x=max_obs, colour = window, y=B_pit))+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
   xlab("peak observed case count")+
-  ylab("baseline pit-w")+
+  ylab(expression(B[pit])) + #"baseline pit-w")+
   geom_hline(yintercept = 0, linetype="solid")+
   geom_hline(yintercept = signif$B_crit$critical_0.05, linetype="dashed")
   #+
@@ -233,7 +233,7 @@ p5c = ggplot(plotdata, aes(x=max_obs, colour = window, y=D_pit))+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
   xlab("peak observed case count")+
-  ylab("directed pit-w")+
+  ylab(expression(D[pit]))+ #"directed pit-w")+
   geom_hline(yintercept = 0, linetype="solid")+
   geom_hline(yintercept = signif$D_crit$critical_0.05, linetype="dashed")+
   geom_hline(yintercept = -signif$D_crit$critical_0.05, linetype="dashed")
@@ -246,7 +246,7 @@ p5d = ggplot(plotdata, aes(x=max_obs, colour = window,y=U_pit))+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
   xlab("peak observed case count")+
-  ylab("undirected pit-w")+
+  ylab(expression(U[pit])) + #"undirected pit-w")+
   geom_hline(yintercept = 0, linetype="solid")+
   geom_hline(yintercept = signif$U_crit$critical_0.05, linetype="dashed")
 

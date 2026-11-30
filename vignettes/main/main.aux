@@ -12,9 +12,10 @@
 \citation{zhao2020}
 \citation{wessel2025}
 \citation{kuleshov2018,dheur2023}
+\citation{cori2013,thompson2019}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Measuring departures from PIT uniformity}{2}{section.2}\protected@file@percent }
 \newlabel{sec:metrics}{{2}{2}{}{section.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}The original and location-adjusted predictions}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}The original and bias-adjusted metrics}{2}{subsection.2.1}\protected@file@percent }
 \newlabel{eq:adjust}{{1}{2}{}{equation.1}{}}
 \citation{wessel2025}
 \newlabel{eq:unsigned}{{2}{3}{}{equation.2}{}}
@@ -27,8 +28,8 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Baseline distance - $B_{\mathrm  {pit}}$}{4}{subsection.3.1}\protected@file@percent }
 \newlabel{eq:baseline-limit}{{4}{4}{}{equation.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Bias adjustment - $U_{\mathrm  {pit}}$}{4}{subsection.3.2}\protected@file@percent }
-\newlabel{eq:adjusted-limit}{{5}{4}{}{equation.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}The directed statistic}{5}{subsection.3.3}\protected@file@percent }
+\newlabel{eq:adjusted-limit}{{5}{5}{}{equation.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}The directed statistic - $D_{\mathrm  {pit}}$}{5}{subsection.3.3}\protected@file@percent }
 \newlabel{eq:directed-limit}{{6}{5}{}{equation.6}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Simulation results}{5}{section.4}\protected@file@percent }
 \newlabel{sec:simulation}{{4}{5}{}{section.4}{}}
@@ -41,6 +42,8 @@
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Baseline (A), directed (B) and adjusted unsigned (C) statistics over ten sample sizes. Each solid line is the median of 250 replicate estimators and shading covers their central 95\%. The four scenarios are correct forecasts, a common location shift, overconfidence, and a correctly centred forecast with independently varying reported spread. Dashed lines give the reference thresholds.}}{9}{figure.3}\protected@file@percent }
 \newlabel{fig:curves}{{3}{9}{Baseline (A), directed (B) and adjusted unsigned (C) statistics over ten sample sizes. Each solid line is the median of 250 replicate estimators and shading covers their central 95\%. The four scenarios are correct forecasts, a common location shift, overconfidence, and a correctly centred forecast with independently varying reported spread. Dashed lines give the reference thresholds}{figure.3}{}}
 \citation{cori2013,thompson2019}
+\citation{nemcova2026}
+\citation{gostic2020}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Interpretation of the three scores}{10}{subsection.4.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {5}Estimating the reproduction number in simulated epidemics}{10}{section.5}\protected@file@percent }
 \newlabel{sec:epi}{{5}{10}{}{section.5}{}}
@@ -49,6 +52,7 @@
 \citation{challen2026}
 \@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{12}{section.6}\protected@file@percent }
 \citation{brockwell2007}
+\citation{ziegel2013}
 \bibdata{refs}
 \bibcite{bhattacharya2021}{{1}{2021}{{Bhattacharya and Waymire}}{{}}}
 \bibcite{brockwell2007}{{2}{2007}{{Brockwell}}{{}}}
@@ -59,12 +63,15 @@
 \bibcite{dheur2023}{{7}{2023}{{Dheur and Taieb}}{{}}}
 \bibcite{diebold1998}{{8}{1998}{{Diebold et~al.}}{{Diebold, Gunther, and Tay}}}
 \bibcite{gneiting2007}{{9}{2007}{{Gneiting et~al.}}{{Gneiting, Balabdaoui, and Raftery}}}
-\bibcite{hamill2001}{{10}{2001}{{Hamill}}{{}}}
-\bibcite{johnson-killeen-1983}{{11}{1983}{{Johnson and Killeen}}{{}}}
-\bibcite{kuleshov2018}{{12}{2018}{{Kuleshov et~al.}}{{Kuleshov, Fenner, and Ermon}}}
-\bibcite{bosse2023}{{13}{2023}{{{Nikos I. Bosse} et~al.}}{{{Nikos I. Bosse}, {Sam Abbott}, {Anne Cori}, {Edwin van Leeuwen}, {Johannes Bracher}, and {Sebastian Funk}}}}
-\bibcite{panaretos2019}{{14}{2019}{{Panaretos and Zemel}}{{}}}
-\bibcite{thompson2019}{{15}{2019}{{Thompson et~al.}}{{Thompson, Stockwin, van Gaalen, Polonsky, Kamvar, Demarsh, Dahlqwist, Li, Miguel, Jombart, Lessler, Cauchemez, and Cori}}}
-\bibcite{wessel2025}{{16}{2025}{{Wessel et~al.}}{{Wessel, Schillinger, Kwasniok, and Allen}}}
-\bibcite{zhao2020}{{17}{2020}{{Zhao et~al.}}{{Zhao, Ma, and Ermon}}}
+\bibcite{gostic2020}{{10}{2020}{{Gostic et~al.}}{{Gostic, McGough, Baskerville, Abbott, Joshi, Tedijanto, Kahn, Niehus, Hay, De~Salazar, Hellewell, Meakin, Munday, Bosse, Sherrat, Thompson, White, Huisman, Scire, Bonhoeffer, Stadler, Wallinga, Funk, Lipsitch, and Cobey}}}
+\bibcite{hamill2001}{{11}{2001}{{Hamill}}{{}}}
+\bibcite{johnson-killeen-1983}{{12}{1983}{{Johnson and Killeen}}{{}}}
+\bibcite{kuleshov2018}{{13}{2018}{{Kuleshov et~al.}}{{Kuleshov, Fenner, and Ermon}}}
+\bibcite{bosse2023}{{14}{2023}{{{Nikos I. Bosse} et~al.}}{{{Nikos I. Bosse}, {Sam Abbott}, {Anne Cori}, {Edwin van Leeuwen}, {Johannes Bracher}, and {Sebastian Funk}}}}
+\bibcite{nemcova2026}{{15}{2026}{{Němcová et~al.}}{{Němcová, Goldstein, Sebastian, Minin, and Bracher}}}
+\bibcite{panaretos2019}{{16}{2019}{{Panaretos and Zemel}}{{}}}
+\bibcite{thompson2019}{{17}{2019}{{Thompson et~al.}}{{Thompson, Stockwin, van Gaalen, Polonsky, Kamvar, Demarsh, Dahlqwist, Li, Miguel, Jombart, Lessler, Cauchemez, and Cori}}}
+\bibcite{wessel2025}{{18}{2025}{{Wessel et~al.}}{{Wessel, Schillinger, Kwasniok, and Allen}}}
+\bibcite{zhao2020}{{19}{2020}{{Zhao et~al.}}{{Zhao, Ma, and Ermon}}}
+\bibcite{ziegel2013}{{20}{2013}{{Ziegel and Gneiting}}{{}}}
 \gdef \@abspage@last{15}

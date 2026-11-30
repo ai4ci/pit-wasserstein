@@ -1,4 +1,4 @@
-\begin{thebibliography}{17}
+\begin{thebibliography}{20}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -91,6 +91,24 @@ Tilmann Gneiting, Fadoua Balabdaoui, and Adrian~E. Raftery.
 \newblock \_eprint:
   https://rss.onlinelibrary.wiley.com/doi/pdf/10.1111/j.1467-9868.2007.00587.x.
 
+\bibitem[Gostic et~al.(2020)Gostic, McGough, Baskerville, Abbott, Joshi,
+  Tedijanto, Kahn, Niehus, Hay, De~Salazar, Hellewell, Meakin, Munday, Bosse,
+  Sherrat, Thompson, White, Huisman, Scire, Bonhoeffer, Stadler, Wallinga,
+  Funk, Lipsitch, and Cobey]{gostic2020}
+Katelyn~M. Gostic, Lauren McGough, Edward~B. Baskerville, Sam Abbott, Keya
+  Joshi, Christine Tedijanto, Rebecca Kahn, Rene Niehus, James~A. Hay, Pablo~M.
+  De~Salazar, Joel Hellewell, Sophie Meakin, James~D. Munday, Nikos~I. Bosse,
+  Katharine Sherrat, Robin~N. Thompson, Laura~F. White, Jana~S. Huisman,
+  Jérémie Scire, Sebastian Bonhoeffer, Tanja Stadler, Jacco Wallinga,
+  Sebastian Funk, Marc Lipsitch, and Sarah Cobey.
+\newblock Practical considerations for measuring the effective reproductive
+  number, {Rt}.
+\newblock \emph{PLoS Computational Biology}, 16\penalty0 (12):\penalty0
+  e1008409, December 2020.
+\newblock ISSN 1553-734X.
+\newblock \doi{10.1371/journal.pcbi.1008409}.
+\newblock URL \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC7728287/}.
+
 \bibitem[Hamill(2001)]{hamill2001}
 Thomas~M. Hamill.
 \newblock Interpretation of {Rank} {Histograms} for {Verifying} {Ensemble}
@@ -132,6 +150,18 @@ Volodymyr Kuleshov, Nathan Fenner, and Stefano Ermon.
 \newblock URL
   \url{https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011393}.
 
+\bibitem[Němcová et~al.(2026)Němcová, Goldstein, Sebastian, Minin, and
+  Bracher]{nemcova2026}
+Barbora Němcová, Isaac~H. Goldstein, Jessalyn Sebastian, Volodymyr~M. Minin,
+  and Johannes Bracher.
+\newblock Unjustified {Poisson} assumptions lead to overconfident estimates of
+  the effective reproductive number.
+\newblock \emph{Epidemiology \& Infection}, 154:\penalty0 e79, January 2026.
+\newblock ISSN 0950-2688, 1469-4409.
+\newblock \doi{10.1017/S0950268826101605}.
+\newblock URL
+  \url{https://www.cambridge.org/core/journals/epidemiology-and-infection/article/unjustified-poisson-assumptions-lead-to-overconfident-estimates-of-the-effective-reproductive-number/794997D8E5942E46E7A200BBCC9A4E69}.
+
 \bibitem[Panaretos and Zemel(2019)]{panaretos2019}
 Victor~M. Panaretos and Yoav Zemel.
 \newblock Statistical {Aspects} of {Wasserstein} {Distances}.
@@ -169,5 +199,11 @@ Shengjia Zhao, Tengyu Ma, and Stefano Ermon.
 \newblock In \emph{Proceedings of the 37th {International} {Conference} on
   {Machine} {Learning}}, pages 11387--11397. PMLR, November 2020.
 \newblock URL \url{https://proceedings.mlr.press/v119/zhao20e.html}.
+
+\bibitem[Ziegel and Gneiting(2013)]{ziegel2013}
+Johanna~F. Ziegel and Tilmann Gneiting.
+\newblock Copula {Calibration}, July 2013.
+\newblock URL \url{http://arxiv.org/abs/1307.7650}.
+\newblock arXiv:1307.7650 [stat.ME] version: 1.
 
 \end{thebibliography}

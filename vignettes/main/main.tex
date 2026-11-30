@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,booktabs}
 \usepackage[preprint]{jmlr2e}
-\usepackage[hyphens]{url} % Ensures long URLs wrap cleanly at slashes/hyphens
+% \usepackage[hyphens]{url} % Ensures long URLs wrap cleanly at slashes/hyphens
 
 \ShortHeadings{Diagnosing miscalibration with PIT-Wasserstein metrics}{Challen, Palmer and Danon}
 \firstpageno{1}
@@ -117,7 +117,7 @@ In particular $G_A(1/2)=0$. Applying the baseline critical value after fitting t
 
 The package caches the simulations and extrapolates the survival probability above the simulated 99th percentile. Very small reported tail probabilities therefore depend on the extrapolation. An explicit distribution function or a high-precision tabulation would improve this part of the calculation.
 
-\subsection{The directed statistic}
+\subsection{The directed statistic - $\Dpit$}
 
 The directed statistic is linear in the quantile discrepancy. In the Gaussian model $k(t)=k(1-t)$ while $h(t)=-h(1-t)$, so the estimated-location term integrates to zero.
 
