@@ -3,23 +3,22 @@
 ``` r
 
 devtools::load_all(quiet = TRUE)
-library(tidyverse)
-#> ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-#> ✔ dplyr     1.2.1     ✔ readr     2.2.0
-#> ✔ forcats   1.0.1     ✔ stringr   1.6.0
-#> ✔ ggplot2   4.0.4     ✔ tibble    3.3.1
-#> ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-#> ✔ purrr     1.2.2     
-#> ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-#> ✖ readr::edition_get()   masks testthat::edition_get()
-#> ✖ dplyr::filter()        masks stats::filter()
-#> ✖ dplyr::lag()           masks stats::lag()
-#> ✖ readr::local_edition() masks testthat::local_edition()
-#> ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+library(ggplot2)
+library(dplyr)
+#> 
+#> Attaching package: 'dplyr'
+#> The following objects are masked from 'package:stats':
+#> 
+#>     filter, lag
+#> The following objects are masked from 'package:base':
+#> 
+#>     intersect, setdiff, setequal, union
+library(tidyr)
+source(.here("vignettes/setup.R"))
 .gg_pedantic(size = 0.5)
 #> Warning: The requested font(s): [Roboto], are not present on the system. Alternatives will be used.
 #> This warning is displayed once per session.
-fig_dir = here::here("vignettes", "main", "fig")
+fig_dir = .here("vignettes", "main", "fig")
 set.seed(1001)
 ```
 
@@ -156,7 +155,7 @@ results = scenarios %>% dplyr::group_modify(function(d,g,...) {
   # Fit all five windows at one endpoint in this replicate.
 
   endpoint = sample(50-14,1) + 14 +25
-  starts = endpoint-c(2,4,7,10,14)
+  starts = endpoint-c(2,4,7,10,14)+1
   ends = rep(endpoint,length(starts))
   
   ee = suppressWarnings(EpiEstim::estimate_R(
@@ -174,7 +173,7 @@ results = scenarios %>% dplyr::group_modify(function(d,g,...) {
     # filter(obs>0) %>% 
     inner_join(
       ee$R %>% 
-        mutate(window = t_end-t_start) %>%
+        mutate(window = t_end-t_start+1) %>%
         select(time = t_end, window=window, mean=`Mean(R)`, sd = `Std(R)`), 
       by = "time"
     )
@@ -243,15 +242,15 @@ signif = tibble(
 ``` r
 
 
-p5a = ggplot(plotdata, aes(x=max_obs,y=bias, colour=window))+
+p5a = ggplot(plotdata, aes(x=max_obs,y=bias, colour=window, fill=window))+
   geom_point()+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
   xlab("peak observed case count")+
-  ylab("bias")+
+  ylab("absolute bias")+
   geom_hline(yintercept = 0, linetype="solid")
 
-p5b = ggplot(plotdata, aes(x=max_obs, colour = window, y=B_pit))+
+p5b = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=B_pit))+
   geom_point()+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
@@ -262,7 +261,7 @@ p5b = ggplot(plotdata, aes(x=max_obs, colour = window, y=B_pit))+
   #+
   #scale_color_manual(values=list("TRUE"="blue","FALSE"="red"), guide=NULL)
 
-p5c = ggplot(plotdata, aes(x=max_obs, colour = window, y=D_pit))+
+p5c = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=D_pit))+
   geom_point()+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
@@ -275,7 +274,7 @@ p5c = ggplot(plotdata, aes(x=max_obs, colour = window, y=D_pit))+
   #+
   #scale_color_manual(values=list("TRUE"="blue","FALSE"="red"), guide=NULL)
 # 
-p5d = ggplot(plotdata, aes(x=max_obs, colour = window,y=U_pit))+
+p5d = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=U_pit))+
   geom_point()+
   geom_smooth(se=TRUE)+
   scale_x_log10()+
@@ -381,9 +380,9 @@ interquartile range before and after fitting the common location shift.
 The horizontal line marks the nominal 50% coverage.
 
 For example, at the largest population the shortest window covered the
-reference on 12% of occasions. After the common location adjustment,
-coverage was 46%. For the longest window the corresponding figures were
-0% and 2%. The location shift accounts for more of the coverage deficit
+reference on 18% of occasions. After the common location adjustment,
+coverage was 57%. For the longest window the corresponding figures were
+0% and 5%. The location shift accounts for more of the coverage deficit
 in the shorter window.
 
 ### Scope of the comparison

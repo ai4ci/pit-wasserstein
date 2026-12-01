@@ -5,19 +5,21 @@
 # library(pitw)
 devtools::load_all()
 #> ℹ Loading pitw
-library(tidyverse)
-#> ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-#> ✔ dplyr     1.2.1     ✔ readr     2.2.0
-#> ✔ forcats   1.0.1     ✔ stringr   1.6.0
-#> ✔ ggplot2   4.0.4     ✔ tibble    3.3.1
-#> ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-#> ✔ purrr     1.2.2     
-#> ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-#> ✖ readr::edition_get()   masks testthat::edition_get()
-#> ✖ dplyr::filter()        masks stats::filter()
-#> ✖ dplyr::lag()           masks stats::lag()
-#> ✖ readr::local_edition() masks testthat::local_edition()
-#> ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+library(ggplot2)
+library(dplyr)
+#> 
+#> Attaching package: 'dplyr'
+#> 
+#> The following objects are masked from 'package:stats':
+#> 
+#>     filter, lag
+#> 
+#> The following objects are masked from 'package:base':
+#> 
+#>     intersect, setdiff, setequal, union
+library(tidyr)
+library(purrr)
+source(.here("vignettes/setup.R"))
 .gg_pedantic(size = 0.5)
 #> Warning: The requested font(s): [Roboto], are not present on the system. Alternatives will be used.
 #> This warning is displayed once per session.

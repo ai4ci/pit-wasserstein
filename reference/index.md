@@ -158,6 +158,3 @@
   : Wedge distribution
 
 ## Others
-
-- [`std_size`](https://ai4ci.github.io/pit-wasserstein/reference/std_size.md)
-  : Standard image and paper sizes

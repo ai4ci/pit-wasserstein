@@ -5,23 +5,24 @@
 # library(pitw)
 devtools::load_all()
 #> ℹ Loading pitw
-library(tidyverse)
-#> ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-#> ✔ dplyr     1.2.1     ✔ readr     2.2.0
-#> ✔ forcats   1.0.1     ✔ stringr   1.6.0
-#> ✔ ggplot2   4.0.4     ✔ tibble    3.3.1
-#> ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-#> ✔ purrr     1.2.2     
-#> ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-#> ✖ readr::edition_get()   masks testthat::edition_get()
-#> ✖ dplyr::filter()        masks stats::filter()
-#> ✖ dplyr::lag()           masks stats::lag()
-#> ✖ readr::local_edition() masks testthat::local_edition()
-#> ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+library(ggplot2)
+library(dplyr)
+#> 
+#> Attaching package: 'dplyr'
+#> 
+#> The following objects are masked from 'package:stats':
+#> 
+#>     filter, lag
+#> 
+#> The following objects are masked from 'package:base':
+#> 
+#>     intersect, setdiff, setequal, union
+library(tidyr)
+source(.here("vignettes/setup.R"))
 .gg_pedantic()
 #> Warning: The requested font(s): [Roboto], are not present on the system. Alternatives will be used.
 #> This warning is displayed once per session.
-fig_dir = here::here("vignettes", "main", "fig")
+fig_dir = .here("vignettes", "main", "fig")
 ```
 
 We compare 100 predictive distributions with the same reference value.
@@ -429,11 +430,15 @@ tab1 = summary_scores %>%
   ) 
 #> Warning: Using `by = character()` to perform a cross join was deprecated in dplyr 1.1.0.
 #> ℹ Please use `cross_join()` instead.
-#> ℹ The deprecated feature was likely used in the pitw package.
-#>   Please report the issue to the authors.
 #> This warning is displayed once per session.
 #> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
 #> generated.
+#> `summarise()` has regrouped the output.
+#> ℹ Summaries were computed grouped by biased and confidence.
+#> ℹ Output is grouped by biased.
+#> ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+#> ℹ Use `summarise(.by = c(biased, confidence))` for per-operation grouping
+#>   (`?dplyr::dplyr_by`) instead.
 
 tab1
 ```

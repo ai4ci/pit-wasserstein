@@ -278,9 +278,6 @@ EP/Y028392/1](https://gtr.ukri.org/projects?ref=EP%2FY028392%2F1).
 
 ## Others
 
-- [`std_size`](https://ai4ci.github.io/pit-wasserstein/reference/std_size.md)
-  : Standard image and paper sizes
-
 # Articles
 
 ### All vignettes
