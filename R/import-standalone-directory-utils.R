@@ -20,6 +20,9 @@
 # ---
 
 # Project output directory tools ----
+# N.B. unlike most standalones these are exported as they are useful in both
+# package code and in vignettes. They are however hidden from the package help
+# index with @keywords internal
 
 #' Find a file in a data directory.
 #'
@@ -33,6 +36,7 @@
 #' and particularly useful is `glob` and `type`. The function
 #' @keywords internal
 #' @concept output
+#' @export
 #' @unit
 #' inp = .inputter(tempdir())
 #' uniq = as.integer(Sys.time())
@@ -88,6 +92,7 @@
 #' (allowing for libraries that refuse to overwrite existing files)
 #' @keywords internal
 #' @concept output
+#' @export
 #' @unit
 #'
 #' # default appends date to filename:
@@ -147,6 +152,7 @@
 #'
 #' @return the file path of the root of the project
 #' @keywords internal
+#' @export
 #' @concept output
 #'
 #' @unit
@@ -232,6 +238,7 @@
 #' @return a path
 #' @keywords internal
 #' @concept output
+#' @export
 #'
 #' @unit
 #' .here("vignettes")
@@ -239,9 +246,6 @@
   return(fs::path(projRoot, ...))
 }
 
-
-# .outputter, .here, .locate_project
-# are all in standalone-directory-utils.R
 
 #' Get the file path of the current script
 #'
@@ -252,6 +256,7 @@
 #' command is executed outside of a script.
 #' @keywords internal
 #' @concept output
+#' @export
 #' @unit
 #' .this_script()
 .this_script = function() {

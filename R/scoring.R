@@ -1,12 +1,13 @@
 #' Score a parametrised probability distribution
 #'
-#' Create a basket of scores for a set of paramtrised probabilistic predictions compared
-#' to a known ground truth, predictions are assumed to be distributional and
-#' associated with a link function that transforms them to linear space.
+#' Create a basket of scores for a set of probabilistic predictions compared to
+#' a known ground truth, predictions are parametrised, posterior samples, or
+#' defined by quantiles and associated with a link function that transforms them
+#' to linear space.
 #'
 #' @iparam df input dataframe
-#' @param summarise produce the results as a groupwise summary or a prediction by prediction metric
-#' @param threshold If given calculates the threshold misclassification probability
+#' @param summarise produce the results as a groupwise summary or a prediction
+#'   by prediction metric
 #' @returns a dataframe. columns depend on `summarise`
 #' @export
 #' @concept scores
@@ -22,120 +23,82 @@
 #'   dplyr::mutate(calibration = scale) %>%
 #'   dplyr::group_by(dist, link, calibration)
 #' df %>%
-#'   prediction_scores() %>%
+#'   pitw::prediction_scores() %>%
 #'   dplyr::glimpse()
-prediction_scores = function(df = i_comparison, summarise = TRUE, threshold = NA_real_) {
-  df = interfacer::ivalidate(df, .fix = TRUE)
-  # bias is positive if prediction mean > true value
+prediction_scores = function(df, summarise = TRUE) {
+  interfacer::idispatch(
+    df,
+    .prediction_scores.parametrised = i_comparison_params,
+    .prediction_scores.samples = i_comparison_samples,
+    .prediction_scores.quantiles = i_comparison_quantiles
+  )
+}
 
+.prediction_scores.parametrised = function(df = i_comparison_params, summarise = TRUE) {
   out = df %>%
     dplyr::group_modify(
       function(d, g, ..) {
-        ln = stats::make.link(g$link)
-        cdf = rlang::as_function(sprintf("p%s", g$dist))
-        inv_cdf = rlang::as_function(sprintf("q%s", g$dist))
-
-        if (length(intersect(c("mean", "sd"), names(formals(cdf)))) != 2) {
-          stop("the prediction distribution must be parametrised by mean and SD")
-        }
-
-        medians = inv_cdf(0.5, d$location, d$scale)
-        u_i_unadj = cdf(d$true_value, d$location, d$scale)
-
-        if (g$adjust == "probit") {
-          log_u_i_unadj = cdf(d$true_value, d$location, d$scale, log.p = TRUE)
-          probit_u_i_unadj = stats::qnorm(log_u_i_unadj, log.p = TRUE)
-          probit_bias = stats::median(probit_u_i_unadj)
-          u_i = stats::pnorm(probit_u_i_unadj - probit_bias)
-          adj_true_value = inv_cdf(u_i, d$location, d$scale)
-        } else if (g$adjust == "link") {
-          link_bias = stats::median(ln$linkfun(medians) - ln$linkfun(d$true_value))
-          adj_true_value = ln$linkinv(ln$linkfun(d$true_value) + link_bias)
-          u_i = cdf(adj_true_value, d$location, d$scale)
-        } else {
-          stop("adjustment method must be `link` or `probit`")
-        }
-
-        crps_fn = crps_fn_generator(g$dist)
-        tmp = d %>%
-          dplyr::mutate(
-            # adj_location = ln$linkinv(ln$linkfun(location) - link_bias),
-            u_i_unadj = u_i_unadj,
-            univ_resid = 2 * u_i_unadj - 1,
-            u_i = u_i,
-            adj_true_value = adj_true_value,
-            bias = medians - true_value,
-            rank_order = rank(u_i, ties.method = "first"),
-            unif = (rank_order * 2 - 1) / (2 * dplyr::n()),
-            rank_order_unadj = rank(u_i_unadj, ties.method = "first"),
-            unif_unadj = (rank_order_unadj * 2 - 1) / (2 * dplyr::n()),
-            b_pit = abs(unif_unadj - u_i_unadj),
-            u_pit = abs(unif - u_i),
-            d_pit = (unif - u_i) * sign(0.5 - unif),
-            P_i_err = abs(cdf(threshold, location, scale) - (adj_true_value < threshold)),
-            abs_diff_gX_gT = abs(ln$linkfun(true_value) - ln$linkfun(threshold)),
-            crps = crps_fn(
-              true_value = true_value,
-              location = location,
-              scale = scale
-            ),
-            pred_interval_width.0.5 = inv_cdf(0.75, location, scale) - inv_cdf(0.25, location, scale),
-            covered.0.5_adj = (inv_cdf(0.75, location, scale)) > adj_true_value & (adj_true_value > inv_cdf(0.25, location, scale)),
-            covered.0.5 = (inv_cdf(0.75, location, scale)) > true_value & (true_value > inv_cdf(0.25, location, scale)),
-            covered.0.95 = (inv_cdf(0.975, location, scale)) > true_value & (true_value > inv_cdf(0.025, location, scale))
-          )
-        return(tmp)
+        .pit.parametrised(d$true_value, d$location, d$scale, g$dist, g$link)
       }
     )
-
   if (!summarise) {
     return(out)
   }
+  tmp2 = out %>% .summarise_pit_metrics()
+  return(tmp2)
+}
 
-  tmp2 = out %>%
-    dplyr::summarise(
-      n_predictions = dplyr::n(),
-      bias = mean(bias),
-      universal_bias = mean(univ_resid),
-      mean_crps = mean(crps),
-      mean_pred_interval_width.0.5 = mean(pred_interval_width.0.5),
-      mean_coverage.0.5 = mean(covered.0.5),
-      mean_coverage.0.5_adj = mean(covered.0.5_adj),
-      mean_coverage.0.95 = mean(covered.0.95),
-      B_pit = mean(b_pit),
-      U_pit = mean(u_pit),
-      D_pit = mean(d_pit),
-      P_misclass = sum(P_i_err * abs_diff_gX_gT) / sum(abs_diff_gX_gT),
-      calibration = mean(calibration),
-      .groups = "keep"
+.prediction_scores.samples = function(df = i_comparison_samples, summarise = TRUE) {
+  out = df %>%
+    dplyr::group_modify(
+      function(d, g, ..) {
+        .pit.empirical(d$true_value, d$samples, g$link)
+      }
     )
+  if (!summarise) {
+    return(out)
+  }
+  tmp2 = out %>% .summarise_pit_metrics()
+  return(tmp2)
+}
 
+.prediction_scores.quantiles = function(df = i_comparison_quantiles, summarise = TRUE) {
+  out = df %>%
+    dplyr::group_modify(
+      function(d, g, ..) {
+        .pit.quantiles(d$true_value, d %>% dplyr::select(dplyr::starts_with("q.")), g$link, prefix = "q.")
+      }
+    )
+  if (!summarise) {
+    return(out)
+  }
+  tmp2 = out %>% .summarise_pit_metrics()
   return(tmp2)
 }
 
 
-#' Calculate a pit-wasserstein value for a single estimator
+#' Calculate a pit-wasserstein value for a single parametrised estimator
 #'
 #' An estimator produces multiple parametrised probability distributions, from
-#' which we can calculate scores such as CPRS and PIT-W
+#' which we can calculate scores such as CPRS and PIT-W. This function calculates
+#' one set of summary scores, assuming all the inptus are from the same estimator
 #'
 #' @param true_value The true value
 #' @param location The central estimate of the probabilistic prediction
-#' @param scale The spread estimate of the probabilisitic prediction
+#' @param scale The spread estimate of the probabilistic prediction
 #' @param dist The distribution name of the prediction
 #' @param link A link function mapping the value space to a linear one, e.g. "identity", "log"
-#' @param adjust adjustment method for constructing the pit value
 #'
-#' @returns a one row data frame with:
-#' * `U_pit` an undirected pit-wasserstein
-#' * `D_pit` a directed pit-wasserstein
-#' * `B_pit` raw unadjusted undrected pit-wasserstein
+#' @returns a one row data frame with minimally:
+#' * `U_pit` an adjusted undirected pit-wasserstein
+#' * `D_pit` an adjusted directed pit-wasserstein
+#' * `B_pit` baseline undirected pit-wasserstein
 #' @export
 #' @concept scores
 #'
 #' @unit
 #'
-#' scores = pit_w(0, qnorm(seq(1,199,2)/200, 0, 1), 1, dist = "norm", link="identity")
+#' scores = pit_w(0, stats::qnorm(seq(1,199,2)/200, 0, 1), 1, dist = "norm", link="identity")
 #' testthat::expect_equal(scores$U_pit, 0)
 #'
 #' scores = pit_w(1, calibrated_locations(qlnorm4, 1, 1), 1, dist = "lnorm4", link="log")
@@ -152,44 +115,343 @@ pit_w = function(
   location,
   scale,
   dist = "norm",
-  link = "identity",
-  adjust = c("link", "probit")
+  link = "identity"
 ) {
-  n = interfacer::recycle(true_value, location, scale)
-  adjust = match.arg(adjust)
+  .pit.parametrised(
+    true_value,
+    location,
+    scale,
+    dist,
+    link
+  ) %>%
+    .summarise_pit_metrics()
+}
 
-  cdf = rlang::as_function(sprintf("p%s", dist))
-  inv_cdf = rlang::as_function(sprintf("q%s", dist))
+
+.summarise_pit_metrics = function(pit_df) {
+  offset = adj_true_value = crps = n = q.0.025 = q.0.25 = q.0.75 = q.0.975 = rank_order = rank_order_unadj = true_value = u_i = u_i_unadj = unif = unif_unadj = NULL
+  pit_df %>%
+    dplyr::mutate(
+      n = dplyr::n(),
+      rank_order = rank(u_i, ties.method = "first"),
+      unif = (rank_order * 2 - 1) / (2 * n),
+      rank_order_unadj = rank(u_i_unadj, ties.method = "first"),
+      unif_unadj = (rank_order_unadj * 2 - 1) / (2 * n)
+    ) %>%
+    dplyr::summarise(
+      n_predictions = unique(n),
+      bias = mean(offset),
+      universal_bias = mean(2 * u_i_unadj - 1),
+      B_pit = mean(abs(u_i_unadj - unif_unadj)),
+      U_pit = mean(abs(u_i - unif)),
+      D_pit = mean((unif - u_i) * sign(0.5 - unif)),
+      mean_pred_interval_width.0.5 = mean(q.0.75 - q.0.25),
+      mean_coverage.0.5_adj = mean(q.0.75 > adj_true_value & adj_true_value > q.0.25),
+      mean_coverage.0.5 = mean(q.0.75 > true_value & true_value > q.0.25),
+      mean_coverage.0.95 = mean(q.0.975 > true_value & true_value > q.0.025),
+      mean_crps = mean(crps),
+      # P_misclass = sum(P_i_err * abs_diff_gX_gT) / sum(abs_diff_gX_gT),
+      .groups = "keep"
+    )
+}
+
+
+#' Calculate PIT histogram and adjusted values from parametrised distribution
+#'
+#' @param true_value the true value
+#' @param location central parameter
+#' @param scale dispersion parameter
+#' @param dist statistical distribution
+#' @param link link function
+#'
+#' @returns a dataframce
+#' @noRd
+#'
+#' @unit
+#' tmp = .pit.parametrised(1:5-0.5, 1:5, 2, "norm", "identity")
+#' testthat::expect_equal(tmp$adj_true_value, c(1, 2, 3, 4, 5))
+#' testthat::expect_equal(tmp$u_i, c(0.5, 0.5, 0.5, 0.5, 0.5))
+#' testthat::expect_equal(tmp$u_i_unadj, c(
+#'   0.401293674317076,
+#'   0.401293674317076,
+#'   0.401293674317076,
+#'   0.401293674317076,
+#'   0.401293674317076
+#' ))
+.pit.parametrised = function(true_value, location, scale, dist, link) {
+  n = interfacer::recycle(true_value, location, scale)
+
+  cdf = get(sprintf("p%s", dist))
+  inv_cdf = get(sprintf("q%s", dist))
   ln = stats::make.link(link)
 
+  crps_fn = crps_fn_generator(dist)
+
+  # P_i_err = abs(cdf(threshold, location, scale) - (true_value < threshold))
+  # abs_diff_gX_gT = abs(ln$linkfun(true_value) - ln$linkfun(threshold))
+
+  crps = crps_fn(
+    true_value = true_value,
+    location = location,
+    scale = scale
+  )
+
+  medians = inv_cdf(0.5, location, scale)
   u_i_unadj = cdf(true_value, location, scale)
 
-  if (adjust == "probit") {
-    log_u_i_unadj = cdf(true_value, location, scale, log.p = TRUE)
-    probit_u_i_unadj = stats::qnorm(log_u_i_unadj, log.p = TRUE)
-    probit_bias = stats::median(probit_u_i_unadj)
-    u_i = stats::pnorm(probit_u_i_unadj - probit_bias)
-  } else if (adjust == "link") {
-    medians = inv_cdf(0.5, location, scale)
-    link_bias = stats::median(ln$linkfun(medians) - ln$linkfun(true_value))
-    adj_true_value = ln$linkinv(ln$linkfun(true_value) + link_bias)
-    u_i = cdf(adj_true_value, location, scale)
-  } else {
-    stop("adjustment method must be `link` or `probit`")
-  }
-
-  rank_order = rank(u_i, ties.method = "first")
-  unif = (rank_order * 2 - 1) / (2 * n)
-
-  rank_order_unadj = rank(u_i_unadj, ties.method = "first")
-  unif_unadj = (rank_order_unadj * 2 - 1) / (2 * n)
+  link_bias = stats::median(ln$linkfun(medians) - ln$linkfun(true_value))
+  adj_true_value = ln$linkinv(ln$linkfun(true_value) + link_bias)
+  u_i = cdf(adj_true_value, location, scale)
 
   return(dplyr::tibble(
-    B_pit = mean(abs(u_i_unadj - unif_unadj)),
-    U_pit = mean(abs(u_i - unif)),
-    D_pit = mean((unif - u_i) * sign(0.5 - unif)),
-    adjust = adjust,
-    link = link
+    true_value = true_value,
+    adj_true_value = adj_true_value,
+    offset = medians - true_value,
+    u_i_unadj = u_i_unadj,
+    u_i = u_i,
+    q.0.025 = inv_cdf(0.025, location, scale),
+    q.0.25 = inv_cdf(0.25, location, scale),
+    q.0.5 = medians,
+    q.0.75 = inv_cdf(0.75, location, scale),
+    q.0.975 = inv_cdf(0.975, location, scale),
+    crps = crps
+  ))
+}
+
+#' Calculate PIT histogram and adjusted values from samples
+#'
+#' @param true_value the true values
+#' @param samples a list of vectors or a matrix where each column is a sample,
+#'   same number of rows as true value.
+#' @param link a link function
+#'
+#' @returns a dataframe
+#' @noRd
+#'
+#' @unit
+#' set.seed(100)
+#' samples = lapply(1:5, function(x) stats::rnorm(10000, x, 2))
+#' tmp = .pit.empirical(1:5 - 0.5, samples, "identity")
+#'
+#' testthat::expect_equal(
+#'   tmp$adj_true_value,
+#'   c(1, 2, 3, 4, 5),
+#'   tolerance = 0.05
+#' )
+#' testthat::expect_equal(
+#'   tmp$u_i,
+#'   c(0.5, 0.5, 0.5, 0.5, 0.5),
+#'   tolerance = 0.05
+#' )
+#' testthat::expect_equal(
+#'   tmp$u_i_unadj,
+#'   c(
+#'     0.401293674317076,
+#'     0.401293674317076,
+#'     0.401293674317076,
+#'     0.401293674317076,
+#'     0.401293674317076
+#'   ),
+#'   tolerance = 0.05
+#' )
+#'
+.pit.empirical = function(true_value, samples, link) {
+  if (is.array(samples)) samples = lapply(seq_len(nrow(samples)), function(i) samples[i, ])
+  n = interfacer::recycle(true_value, samples)
+
+  ln = stats::make.link(link)
+  medians = sapply(samples, stats::median)
+  link_bias = stats::median(ln$linkfun(medians) - ln$linkfun(true_value))
+  adj_true_value = ln$linkinv(ln$linkfun(true_value) + link_bias)
+
+  locate = function(t, vec) {
+    n = length(vec)
+    smaller = sum(vec < t)
+    if (smaller == 0) {
+      return(0.5 / (n + 1))
+    }
+    if (smaller == n) {
+      return(1 - 0.5 / (n + 1))
+    }
+    nearest_smaller = max(vec[vec < t])
+    nearest_larger = min(vec[vec >= t])
+    dp = (ln$linkfun(t) - ln$linkfun(nearest_smaller)) / (ln$linkfun(nearest_larger) - ln$linkfun(nearest_smaller))
+    return((smaller + dp) / (n + 1))
+  }
+
+  u_i = sapply(
+    seq_along(samples),
+    function(i) {
+      locate(
+        t = adj_true_value[i],
+        vec = samples[[i]]
+      )
+    }
+  )
+
+  u_i_unadj = sapply(
+    seq_along(samples),
+    function(i) {
+      locate(
+        t = true_value[i],
+        vec = samples[[i]]
+      )
+    }
+  )
+
+  crps = sapply(
+    seq_along(samples),
+    function(i) {
+      scoringRules::crps_sample(
+        y = true_value[i],
+        dat = samples[[i]]
+      )
+    }
+  )
+
+  return(dplyr::tibble(
+    true_value = true_value,
+    adj_true_value = adj_true_value,
+    offset = medians - true_value,
+    u_i_unadj = u_i_unadj,
+    u_i = u_i,
+    q.0.025 = sapply(samples, function(x) unname(stats::quantile(x, 0.025))),
+    q.0.25 = sapply(samples, function(x) unname(stats::quantile(x, 0.25))),
+    q.0.5 = medians,
+    q.0.75 = sapply(samples, function(x) unname(stats::quantile(x, 0.75))),
+    q.0.975 = sapply(samples, function(x) unname(stats::quantile(x, 0.975))),
+    crps = crps
+  ))
+}
+
+#
+
+#' Calculate PIT histogram and adjusted values from quantiles
+#'
+#' @param true_value a vector of true values
+#' @param quantile_df a dataframe of quantiles one per row, labelled columns,
+#' @param link a link function specification e.g. "identity", "log"
+#' @param prefix what the quantile columns are named
+#'
+#' @returns a data frame
+#' @noRd
+#'
+#' @unit
+#' p = c(0.025,0.05,0.25,0.5,0.75,0.95,0.975)
+#' df = dplyr::bind_rows(lapply(
+#'    1:5, function(mean) {
+#'      tmp = stats::qnorm(p, mean, 2)
+#'      names(tmp) = paste0("q.",p)
+#'      tibble::tibble(!!!tmp)
+#'    }
+#' ))
+#'
+#' tmp = .pit.quantiles( 1:5 - 0.5, df, "identity")
+#'
+#' testthat::expect_equal(tmp$adj_true_value, c(1, 2, 3, 4, 5))
+#' testthat::expect_equal(tmp$u_i, c(0.5, 0.5, 0.5, 0.5, 0.5))
+#' testthat::expect_equal(tmp$u_i_unadj, c(
+#'   0.401293674317076,
+#'   0.401293674317076,
+#'   0.401293674317076,
+#'   0.401293674317076,
+#'   0.401293674317076
+#' ))
+#'
+.pit.quantiles = function(true_value, quantile_df, link, prefix = "q.") {
+  ln = stats::make.link(link)
+  ps = colnames(quantile_df) %>%
+    stringr::str_remove(sprintf("^%s", prefix)) %>%
+    as.numeric()
+  medians = quantile_df %>% dplyr::pull(paste0(prefix, 0.5))
+  link_bias = stats::median(ln$linkfun(medians) - ln$linkfun(true_value))
+  adj_true_value = ln$linkinv(ln$linkfun(true_value) + link_bias)
+
+  if (length(true_value) != nrow(quantile_df)) stop("inputs must be the same length")
+  out = dplyr::bind_rows(lapply(seq_along(true_value), function(i) {
+    # i=1
+    qs = unname(unlist(quantile_df[i, ]))
+    tmp = impute_cdf(ps, qs, ln)
+    xs = tmp$qfn(c(0.025, 0.25, 0.75, 0.975))
+
+    crps = crps_by_integration(true_value[i], tmp$pfn, tmp$qfn)
+
+    u_i_unadj = tmp$pfn(true_value[i])
+    u_i = tmp$pfn(adj_true_value[i])
+    offset = medians[i] - true_value[i]
+
+    return(tibble::tibble(
+      true_value = true_value[i],
+      adj_true_value = adj_true_value[i],
+      offset = offset,
+      u_i_unadj = u_i_unadj,
+      u_i = u_i,
+      q.0.025 = xs[1],
+      q.0.25 = xs[2],
+      q.0.5 = medians[i],
+      q.0.75 = xs[3],
+      q.0.975 = xs[4],
+      crps = crps
+    ))
+  }))
+  return(out)
+}
+
+#' Impute a CDF and quantile function from quantiles
+#' @param p the probabilities associated with a quantile
+#' @param q the quantiles
+#' @param ln a link function (as returned by stats::make.link)
+#' @noRd
+#' @unit
+#' p = c(0.025,0.05,0.25,0.5,0.75,0.95,0.975)
+#' q = qgamma2(p, mean=3, sd=2)
+#' link = stats::make.link("log")
+#' dist = impute_cdf(p,q,link)
+#' # CDFs match
+#' testthat::expect_equal(all(dist$pfn(1:10) - pgamma2(1:10, mean = 3, sd = 2) < 0.01), TRUE)
+#' testp = seq(0.1,0.9,0.1)
+#' # quantiles match
+#' testthat::expect_equal(all(abs(dist$qfn(testp) - qgamma2(testp, mean = 3, sd = 2)) < 0.01), TRUE)
+#' # round trips OK
+#' testthat::expect_equal(all((dist$pfn(dist$qfn(testp)) - testp) < 0.01), TRUE)
+impute_cdf = function(p, q, ln) {
+  lq = ln$linkfun(q)
+  # Calculate standard normal quantiles (z-scores)
+  z = stats::qnorm(p)
+  # Fit linear model: q = mean + sd * z
+  fit = stats::lm(lq ~ z)
+  coefs = stats::coef(fit)
+  mean = unname(coefs[1])
+  sd = unname(coefs[2])
+  lqp = stats::pnorm(lq, mean, sd)
+  # tail is smaller of 1/5th of minimum quantile, or 0.0005, under this the distribution is
+  # said to be zero mass. (density will be pushed centrally)
+  tail = min(c(0.0025, lqp, p, 1 - lqp, 1 - p)) / 5
+  # construct a spline between p and lqp including c(0,0) and c(1,1)
+  # enforce zero mass above and below 0.001
+  pfn = stats::splinefun(
+    x = c(0, tail, lqp, 1 - tail, 1),
+    y = c(0, tail, p, 1 - tail, 1),
+    method = "monoH.FC"
+  )
+  qfn = stats::splinefun(
+    x = c(0, tail, p, 1 - tail, 1),
+    y = c(0, tail, lqp, 1 - tail, 1),
+    method = "monoH.FC"
+  )
+  return(list(
+    pfn = function(x) {
+      lx = ln$linkfun(x)
+      lxz = stats::pnorm(lx, mean, sd)
+      tmp = pfn(lxz)
+      return(tmp)
+    },
+    qfn = function(p) {
+      tmp = qfn(p)
+      lx = stats::qnorm(tmp, mean, sd)
+      x = ln$linkinv(lx)
+      return(x)
+    }
   ))
 }
 
@@ -224,7 +486,7 @@ crps_fn_generator = function(dist_name) {
     dist_name_2 = tmp$dist
     param_name = names(tmp)[2:3]
   } else {
-    tmp_fn = try(rlang::as_function(sprintf("r%s", dist_name)), silent = TRUE)
+    tmp_fn = try(get(sprintf("r%s", dist_name)), silent = TRUE)
     if (inherits(tmp_fn, "try-error")) {
       stop(
         "cannot resolve function for: ",
@@ -266,4 +528,47 @@ crps_fn_generator = function(dist_name) {
       return(rlang::exec(scoringRules::crps.numeric, !!!crps_args))
     })
   }
+}
+
+
+#' Calculate a CRPS using CDF integration
+#'
+#' @param true_value the values to estimate the crps at (vectorised)
+#' @param cdf the cdf
+#' @param inv_cdf the quantile function
+#' @noRd
+#' @unit
+#' analytical = crps_fn_generator("gamma2")
+#' ref = analytical(1:10, 3, 2)
+#' cdf = function(x) pgamma2(x,3,2)
+#' qf = function(p) qgamma2(p,3,2)
+#' testthat::expect_equal(
+#'   all((crps_by_integration(1:10, cdf, qf) - ref) < 0.001),
+#'   TRUE
+#' )
+#'
+crps_by_integration = function(true_value, cdf, inv_cdf) {
+  inv_cdf = rlang::as_function(inv_cdf)
+  min = inv_cdf(0.0001)
+  max = inv_cdf(0.9999)
+  cdf = rlang::as_function(cdf)
+  sapply(true_value, function(x) {
+    tryCatch(
+      stats::integrate(
+        f = function(y) cdf(y)^2,
+        lower = min,
+        upper = x,
+        stop.on.error = FALSE
+      )$value +
+        +stats::integrate(
+          f = function(y) (cdf(y) - 1)^2,
+          lower = x,
+          upper = max,
+          stop.on.error = FALSE
+        )$value,
+      error = function(e) {
+        NA
+      }
+    )
+  })
 }

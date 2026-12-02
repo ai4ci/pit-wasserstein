@@ -31,7 +31,7 @@ test_that(".inputter unit test", {
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(34, 1, 34+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(40, 1, 40+1, 1))
   )
 })
 
@@ -66,7 +66,7 @@ test_that(".outputter unit test", {
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(89, 1, 89+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(96, 1, 96+1, 1))
   )
 })
 
@@ -95,7 +95,7 @@ test_that(".locate_project unit test", {
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(150, 1, 150+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(158, 1, 158+1, 1))
   )
 })
 
@@ -124,9 +124,38 @@ test_that(".here unit test", {
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(234, 1, 234+1, 1))
+    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(243, 1, 243+1, 1))
   )
 })
 
 # unit test end: .here ----
+# unit test start: .this_script ----
+
+test_that(".this_script unit test", {
+
+  # Automatically generated test case from roxygen @unit tag
+  # Do not edit here - follow the link to the source file.
+  # or navigate to topic with <F2>
+  F2 = .this_script
+
+
+  testthat::expect_no_error(withCallingHandlers(
+    {
+      .this_script()
+    },
+    warning = function(e) {
+      message("Warning issued: ", e$message)
+      invokeRestart("muffleWarning")
+    }
+  ))
+
+  # generates a failure if the overall test is failing with a link to the
+  # source of the unit test:
+  testthat::expect(rlang::caller_env(n = 2)$ok,
+    failure_message = "Source link for failing @unit test.",
+    srcref = srcref(srcfile("../../R/import-standalone-directory-utils.R"), c(260, 1, 260+1, 1))
+  )
+})
+
+# unit test end: .this_script ----
 # end of unit tests ----

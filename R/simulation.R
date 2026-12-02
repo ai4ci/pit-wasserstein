@@ -17,6 +17,7 @@
 #' config = dplyr::tibble(samples = 100)
 #' config %>% generate_simulation()
 generate_simulation = function(config = i_sim_config, true_value_fn = NULL) {
+  bias_scale = estimator_dist = sharpness_location = true_value = NULL
   config = interfacer::ivalidate(config, .fix = TRUE)
 
   tmp = config %>%
@@ -26,8 +27,8 @@ generate_simulation = function(config = i_sim_config, true_value_fn = NULL) {
     ) %>%
     dplyr::group_by(dplyr::pick(-true_value)) %>%
     dplyr::group_modify(function(d, g, ...) {
-      rbias_fn = rlang::as_function(sprintf("r%s", g$bias_dist))
-      rsharpness_fn = rlang::as_function(sprintf("r%s", g$sharpness_dist))
+      rbias_fn = get(sprintf("r%s", g$bias_dist))
+      rsharpness_fn = get(sprintf("r%s", g$sharpness_dist))
 
       if (!is.null(true_value_fn)) {
         true_value_fn = rlang::as_function(true_value_fn)
@@ -47,7 +48,7 @@ generate_simulation = function(config = i_sim_config, true_value_fn = NULL) {
     }) %>%
     dplyr::rename(dist = estimator_dist)
 
-  interfacer::ireturn(tmp, i_comparison, .fix = TRUE)
+  interfacer::ireturn(tmp, i_sim_output, .fix = TRUE)
 }
 
 

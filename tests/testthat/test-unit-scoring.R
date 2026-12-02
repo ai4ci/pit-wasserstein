@@ -15,7 +15,7 @@ test_that("pit_w unit test", {
 
   scores = pit_w(
     0,
-    qnorm(seq(1, 199, 2) / 200, 0, 1),
+    stats::qnorm(seq(1, 199, 2) / 200, 0, 1),
     1,
     dist = "norm",
     link = "identity"
@@ -53,7 +53,7 @@ test_that("pit_w unit test", {
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/scoring.R"), c(136, 1, 136+1, 1))
+    srcref = srcref(srcfile("../../R/scoring.R"), c(99, 1, 99+1, 1))
   )
 })
 
@@ -83,9 +83,184 @@ test_that("crps_fn_generator unit test", {
   # source of the unit test:
   testthat::expect(rlang::caller_env(n = 2)$ok,
     failure_message = "Source link for failing @unit test.",
-    srcref = srcref(srcfile("../../R/scoring.R"), c(210, 1, 210+1, 1))
+    srcref = srcref(srcfile("../../R/scoring.R"), c(472, 1, 472+1, 1))
   )
 })
 
 # unit test end: crps_fn_generator ----
+# unit test start: .pit.parametrised ----
+
+test_that(".pit.parametrised unit test", {
+
+  # Automatically generated test case from roxygen @unit tag
+  # Do not edit here - follow the link to the source file.
+  # or navigate to topic with <F2>
+  F2 = .pit.parametrised
+
+
+  tmp = .pit.parametrised(1:5 - 0.5, 1:5, 2, "norm", "identity")
+  testthat::expect_equal(tmp$adj_true_value, c(1, 2, 3, 4, 5))
+  testthat::expect_equal(tmp$u_i, c(0.5, 0.5, 0.5, 0.5, 0.5))
+  testthat::expect_equal(tmp$u_i_unadj, c(
+    0.401293674317076,
+    0.401293674317076,
+    0.401293674317076,
+    0.401293674317076,
+    0.401293674317076
+  ))
+
+  # generates a failure if the overall test is failing with a link to the
+  # source of the unit test:
+  testthat::expect(rlang::caller_env(n = 2)$ok,
+    failure_message = "Source link for failing @unit test.",
+    srcref = srcref(srcfile("../../R/scoring.R"), c(170, 1, 170+1, 1))
+  )
+})
+
+# unit test end: .pit.parametrised ----
+# unit test start: .pit.quantiles ----
+
+test_that(".pit.quantiles unit test", {
+
+  # Automatically generated test case from roxygen @unit tag
+  # Do not edit here - follow the link to the source file.
+  # or navigate to topic with <F2>
+  F2 = .pit.quantiles
+
+
+  p = c(0.025, 0.05, 0.25, 0.5, 0.75, 0.95, 0.975)
+  df = dplyr::bind_rows(lapply(
+    1:5,
+    function(mean) {
+      tmp = stats::qnorm(p, mean, 2)
+      names(tmp) = paste0("q.", p)
+      tibble::tibble(!!!tmp)
+    }
+  ))
+  
+  tmp = .pit.quantiles(1:5 - 0.5, df, "identity")
+  
+  testthat::expect_equal(tmp$adj_true_value, c(1, 2, 3, 4, 5))
+  testthat::expect_equal(tmp$u_i, c(0.5, 0.5, 0.5, 0.5, 0.5))
+  testthat::expect_equal(tmp$u_i_unadj, c(
+    0.401293674317076,
+    0.401293674317076,
+    0.401293674317076,
+    0.401293674317076,
+    0.401293674317076
+  ))
+
+  # generates a failure if the overall test is failing with a link to the
+  # source of the unit test:
+  testthat::expect(rlang::caller_env(n = 2)$ok,
+    failure_message = "Source link for failing @unit test.",
+    srcref = srcref(srcfile("../../R/scoring.R"), c(339, 1, 339+1, 1))
+  )
+})
+
+# unit test end: .pit.quantiles ----
+# unit test start: impute_cdf ----
+
+test_that("impute_cdf unit test", {
+
+  # Automatically generated test case from roxygen @unit tag
+  # Do not edit here - follow the link to the source file.
+  # or navigate to topic with <F2>
+  F2 = impute_cdf
+
+
+  p = c(0.025, 0.05, 0.25, 0.5, 0.75, 0.95, 0.975)
+  q = qgamma2(p, mean = 3, sd = 2)
+  link = stats::make.link("log")
+  dist = impute_cdf(p, q, link)
+  # CDFs match
+  testthat::expect_equal(all(dist$pfn(1:10) - pgamma2(1:10, mean = 3, sd = 2) < 0.01), TRUE)
+  testp = seq(0.1, 0.9, 0.1)
+  # quantiles match
+  testthat::expect_equal(all(abs(dist$qfn(testp) - qgamma2(testp, mean = 3, sd = 2)) < 0.01), TRUE)
+  # round trips OK
+  testthat::expect_equal(all((dist$pfn(dist$qfn(testp)) - testp) < 0.01), TRUE)
+
+  # generates a failure if the overall test is failing with a link to the
+  # source of the unit test:
+  testthat::expect(rlang::caller_env(n = 2)$ok,
+    failure_message = "Source link for failing @unit test.",
+    srcref = srcref(srcfile("../../R/scoring.R"), c(405, 1, 405+1, 1))
+  )
+})
+
+# unit test end: impute_cdf ----
+# unit test start: crps_by_integration ----
+
+test_that("crps_by_integration unit test", {
+
+  # Automatically generated test case from roxygen @unit tag
+  # Do not edit here - follow the link to the source file.
+  # or navigate to topic with <F2>
+  F2 = crps_by_integration
+
+
+  analytical = crps_fn_generator("gamma2")
+  ref = analytical(1:10, 3, 2)
+  cdf = function(x) pgamma2(x, 3, 2)
+  qf = function(p) qgamma2(p, 3, 2)
+  testthat::expect_equal(
+    all((crps_by_integration(1:10, cdf, qf) - ref) < 0.001),
+    TRUE
+  )
+
+  # generates a failure if the overall test is failing with a link to the
+  # source of the unit test:
+  testthat::expect(rlang::caller_env(n = 2)$ok,
+    failure_message = "Source link for failing @unit test.",
+    srcref = srcref(srcfile("../../R/scoring.R"), c(540, 1, 540+1, 1))
+  )
+})
+
+# unit test end: crps_by_integration ----
+# unit test start: .pit.empirical ----
+
+test_that(".pit.empirical unit test", {
+
+  # Automatically generated test case from roxygen @unit tag
+  # Do not edit here - follow the link to the source file.
+  # or navigate to topic with <F2>
+  F2 = .pit.empirical
+
+
+  set.seed(100)
+  samples = lapply(1:5, function(x) stats::rnorm(10000, x, 2))
+  tmp = .pit.empirical(1:5 - 0.5, samples, "identity")
+  
+  testthat::expect_equal(
+    tmp$adj_true_value,
+    c(1, 2, 3, 4, 5),
+    tolerance = 0.05
+  )
+  testthat::expect_equal(
+    tmp$u_i,
+    c(0.5, 0.5, 0.5, 0.5, 0.5),
+    tolerance = 0.05
+  )
+  testthat::expect_equal(
+    tmp$u_i_unadj,
+    c(
+      0.401293674317076,
+      0.401293674317076,
+      0.401293674317076,
+      0.401293674317076,
+      0.401293674317076
+    ),
+    tolerance = 0.05
+  )
+
+  # generates a failure if the overall test is failing with a link to the
+  # source of the unit test:
+  testthat::expect(rlang::caller_env(n = 2)$ok,
+    failure_message = "Source link for failing @unit test.",
+    srcref = srcref(srcfile("../../R/scoring.R"), c(231, 1, 231+1, 1))
+  )
+})
+
+# unit test end: .pit.empirical ----
 # end of unit tests ----

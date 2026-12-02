@@ -3,23 +3,11 @@
 \name{dnbinom2}
 \alias{dnbinom2}
 \title{The Negative Binomial Distribution}
-\source{
-\code{dnbinom} computes via binomial probabilities, using code
-  contributed by Catherine Loader (see \code{\link[stats]{dbinom}}).
-
-  \code{pnbinom} uses \code{\link[stats]{pbeta}}.
-
-  \code{qnbinom} uses the Cornish--Fisher Expansion to include a skewness
-  correction to a normal approximation, followed by a search.
-
-  \code{rnbinom} uses the derivation as a gamma mixture of Poisson
-  distributions, see {\if{html}{\cite{}\out{<a href="#reference+NegBinomial.Rd+R+3ADevroye+3A1986" class="citation">}}Devroye (1986, page 480)\if{html}{\out{</a>}}}.
-}
 \usage{
 dnbinom2(x, mean, sd = sqrt(mean), log = FALSE)
 }
 \arguments{
-\item{x}{vector of (non-negative integer) quantiles.}
+\item{x}{vector of quantiles}
 
 \item{mean}{the mean value on the true scale (vectorised)}
 
@@ -90,13 +78,6 @@ The negative binomial distribution with \code{size} \eqn{= n} and
 }
 \examples{
 dnbinom2(0:5, 2, sqrt(2))
-}
-\references{
-{\if{html}{\out{<span id="reference+NegBinomial.Rd+R+3ADevroye+3A1986"></span>}}Devroye L (1986).
-\emph{Non-Uniform Random Variate Generation}.
-Springer, New York.
-\ifelse{text}{doi:10.1007/978-1-4613-8643-8 <https://doi.org/10.1007/978-1-4613-8643-8>}{\ifelse{latex}{\href{https://doi.org/10.1007/978-1-4613-8643-8}{doi:10.1007\out{\\slash{}}978\out{\\-}1\out{\\-}4613\out{\\-}8643\out{\\-}8}}{\href{https://doi.org/10.1007/978-1-4613-8643-8}{doi:10.1007/978-1-4613-8643-8}}}.
-\url{https://luc.devroye.org/handbooksimulation1.pdf}.}
 }
 \seealso{
 \link[stats]{Distributions} for standard distributions, including

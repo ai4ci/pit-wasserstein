@@ -4,34 +4,51 @@
 \alias{prediction_scores}
 \title{Score a parametrised probability distribution}
 \usage{
-prediction_scores(df = i_comparison, summarise = TRUE, threshold = NA_real_)
+prediction_scores(df, summarise = TRUE)
 }
 \arguments{
-\item{df}{input dataframe - a dataframe with columns:
+\item{df}{input dataframe - EITHER: a dataframe with columns:
 \itemize{
 \item true_value (numeric) - the true value
 \item link (character + default("identity")) - a transformation that puts the quantity being estimated on a linear scale
 \item location (numeric) - the location parameter is the estimator mean or median (i.e. the central estimate)
 \item scale (numeric) - the scale parameter is the stated estimator uncertainty (i.e. the sharpness)
 \item dist (character + default("norm")) - the estimator distribution name (e.g. norm) parameterised by location and scale
-\item calibration (numeric) - the calibration as determined by the SD of the probabilistic prediction (sharpness) / the SD of the true values distribution, overconfident is <1, and conservative is >1 
-\item adjust (character + default("link")) - method for adjusting for bias. Either link function adjustment of true values, or probit adjustment of PIT values
 }
 
-Minimally grouped by: dist + link + calibration + adjust (and other groupings allowed).
+Minimally grouped by: dist + link (and other groupings allowed).
+
+OR with columns:
+\itemize{
+\item true_value (numeric) - the true value
+\item link (character + default("identity")) - a transformation that puts the quantity being estimated on a linear scale
+\item samples (list(numeric)) - Each entry is a vector of samples from the posterior distribution
 }
 
-\item{summarise}{produce the results as a groupwise summary or a prediction by prediction metric (default \code{`TRUE`} [logical])}
+Minimally grouped by: link (and other groupings allowed).
 
-\item{threshold}{If given calculates the threshold misclassification probability (default \code{`NA`} [numeric])}
+OR with columns:
+\itemize{
+\item true_value (numeric) - the true value
+\item link (character + default("identity")) - a transformation that puts the quantity being estimated on a linear scale
+\item q.0.5 (numeric) - an arbitrary set of quantiles with the column name giving the p value. Must include the median, and some other quantile columns like q.0.25, q.0.75, etc..
+}
+
+Minimally grouped by: link (and other groupings allowed).
+
+}
+
+\item{summarise}{produce the results as a groupwise summary or a prediction
+by prediction metric (default \code{`TRUE`} [logical])}
 }
 \value{
 a dataframe. columns depend on \code{summarise}
 }
 \description{
-Create a basket of scores for a set of paramtrised probabilistic predictions compared
-to a known ground truth, predictions are assumed to be distributional and
-associated with a link function that transforms them to linear space.
+Create a basket of scores for a set of probabilistic predictions compared to
+a known ground truth, predictions are parametrised, posterior samples, or
+defined by quantiles and associated with a link function that transforms them
+to linear space.
 }
 \examples{
 qs = seq(1, 199, 2) / 200
@@ -45,7 +62,7 @@ df = tidyr::crossing(
   dplyr::mutate(calibration = scale) \%>\%
   dplyr::group_by(dist, link, calibration)
 df \%>\%
-  prediction_scores() \%>\%
+  pitw::prediction_scores() \%>\%
   dplyr::glimpse()
 }
 \concept{scores}

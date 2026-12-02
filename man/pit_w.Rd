@@ -2,41 +2,33 @@
 % Please edit documentation in R/scoring.R
 \name{pit_w}
 \alias{pit_w}
-\title{Calculate a pit-wasserstein value for a single estimator}
+\title{Calculate a pit-wasserstein value for a single parametrised estimator}
 \usage{
-pit_w(
-  true_value,
-  location,
-  scale,
-  dist = "norm",
-  link = "identity",
-  adjust = c("link", "probit")
-)
+pit_w(true_value, location, scale, dist = "norm", link = "identity")
 }
 \arguments{
 \item{true_value}{The true value}
 
 \item{location}{The central estimate of the probabilistic prediction}
 
-\item{scale}{The spread estimate of the probabilisitic prediction}
+\item{scale}{The spread estimate of the probabilistic prediction}
 
 \item{dist}{The distribution name of the prediction (default \code{`norm`} [character])}
 
 \item{link}{A link function mapping the value space to a linear one, e.g. "identity", "log" (default \code{`identity`} [character])}
-
-\item{adjust}{adjustment method for constructing the pit value (default \code{`link  `}; allowed: \code{`link  `,`probit`})}
 }
 \value{
-a one row data frame with:
+a one row data frame with minimally:
 \itemize{
-\item \code{U_pit} an undirected pit-wasserstein
-\item \code{D_pit} a directed pit-wasserstein
-\item \code{B_pit} raw unadjusted undrected pit-wasserstein
+\item \code{U_pit} an adjusted undirected pit-wasserstein
+\item \code{D_pit} an adjusted directed pit-wasserstein
+\item \code{B_pit} baseline undirected pit-wasserstein
 }
 }
 \description{
 An estimator produces multiple parametrised probability distributions, from
-which we can calculate scores such as CPRS and PIT-W
+which we can calculate scores such as CPRS and PIT-W. This function calculates
+one set of summary scores, assuming all the inptus are from the same estimator
 }
 \concept{scores}
 
@@ -44,7 +36,7 @@ which we can calculate scores such as CPRS and PIT-W
 \if{html}{\out{<div class="sourceCode">}}\preformatted{
 
 
-scores = pit_w(0, qnorm(seq(1,199,2)/200, 0, 1), 1, dist = "norm", link="identity")
+scores = pit_w(0, stats::qnorm(seq(1,199,2)/200, 0, 1), 1, dist = "norm", link="identity")
 testthat::expect_equal(scores$U_pit, 0)
 
 scores = pit_w(1, calibrated_locations(qlnorm4, 1, 1), 1, dist = "lnorm4", link="log")

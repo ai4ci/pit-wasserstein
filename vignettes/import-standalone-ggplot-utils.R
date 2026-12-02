@@ -20,7 +20,11 @@
 #    - stringr
 #    - systemfonts
 #    - tibble
+#    - magrittr
 # ---
+
+`%>%` = magrittr::`%>%`
+`%||%` = rlang::`%||%`
 
 # Axes, legends etc ----
 

@@ -9,6 +9,8 @@
 #' @returns a ggplot
 #' @export
 configuration_plot = function(config = i_sim_plot, xlim = c(NA, NA), labels = TRUE, ...) {
+  bias_location = bias_max_value = bias_q = bias_scale = bias_value = bias_value_density = distributions = estimator_q = p = sharpness.0.5 = sharpness_q =
+    sharpness_value = sharpness_value_density = true_value = x = xmax = y_bias = y_estimator = y_sharpness = NULL
   config = interfacer::ivalidate(config, .fix = TRUE)
   config = config %>% dplyr::distinct()
 
@@ -16,14 +18,14 @@ configuration_plot = function(config = i_sim_plot, xlim = c(NA, NA), labels = TR
     if (nrow(d) > 1) stop("grouping must result in unique rows")
 
     bias_qfn = function(q) {
-      rlang::as_function(sprintf("q%s", d$bias_dist))(
+      get(sprintf("q%s", d$bias_dist))(
         q,
         d$bias_location,
         d$bias_scale
       )
     }
     bias_dfn = function(x) {
-      rlang::as_function(sprintf("d%s", d$bias_dist))(
+      get(sprintf("d%s", d$bias_dist))(
         x,
         d$bias_location,
         d$bias_scale
@@ -31,14 +33,14 @@ configuration_plot = function(config = i_sim_plot, xlim = c(NA, NA), labels = TR
     }
 
     sharpness_qfn = function(q) {
-      rlang::as_function(sprintf("q%s", d$sharpness_dist))(
+      get(sprintf("q%s", d$sharpness_dist))(
         q,
         d$sharpness_location,
         d$sharpness_scale
       )
     }
     sharpness_dfn = function(x) {
-      rlang::as_function(sprintf("d%s", d$sharpness_dist))(
+      get(sprintf("d%s", d$sharpness_dist))(
         x,
         d$sharpness_location,
         d$sharpness_scale
@@ -49,14 +51,14 @@ configuration_plot = function(config = i_sim_plot, xlim = c(NA, NA), labels = TR
     sharpness_value = sharpness_qfn(d$sharpness_quantile)
 
     estimator_qfn = function(q) {
-      rlang::as_function(sprintf("q%s", d$estimator_dist))(
+      get(sprintf("q%s", d$estimator_dist))(
         q,
         d$true_value + bias_value,
         sharpness_value
       )
     }
     estimator_dfn = function(x) {
-      rlang::as_function(sprintf("d%s", d$estimator_dist))(
+      get(sprintf("d%s", d$estimator_dist))(
         x,
         d$true_value + bias_value,
         sharpness_value

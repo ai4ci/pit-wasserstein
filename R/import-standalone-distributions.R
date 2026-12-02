@@ -487,10 +487,10 @@ reparam_fn = function(dist_name) {
 #' .test_dist("gamma4", 2, 0.1)
 #' .test_dist("cgamma", 2, 0.1)
 .test_dist = function(dist, ...) {
-  rfn = rlang::as_function(sprintf("r%s", dist))
-  pfn = rlang::as_function(sprintf("p%s", dist))
-  qfn = rlang::as_function(sprintf("q%s", dist))
-  dfn = rlang::as_function(sprintf("d%s", dist))
+  rfn = get(sprintf("r%s", dist))
+  pfn = get(sprintf("p%s", dist))
+  qfn = get(sprintf("q%s", dist))
+  dfn = get(sprintf("d%s", dist))
 
   ps = seq(0, 1, 0.1)
   qs = qfn(p = ps, ...)
@@ -527,9 +527,9 @@ reparam_fn = function(dist_name) {
 #' @export
 #' @concept distributions
 rdist = function(dist, n, ...) {
-  reparam_fn = try(rlang::as_function(sprintf(".reparam.%s", dist)), silent = TRUE)
+  reparam_fn = try(get(sprintf(".reparam.%s", dist)), silent = TRUE)
   if (inherits(reparam_fn, "try-error")) {
-    dist_fn = try(rlang::as_function(sprintf("r%s", dist)), silent = TRUE)
+    dist_fn = try(get(sprintf("r%s", dist)), silent = TRUE)
     if (inherits(dist_fn, "try-error")) {
       stop(
         "can't resolve function: ",
@@ -542,7 +542,7 @@ rdist = function(dist, n, ...) {
     param = utils::head(rlang::list2(...), 2)
     dots = utils::tail(rlang::list2(...), -2)
     tmp = rlang::exec(reparam_fn, !!!param)
-    dist_fn = try(rlang::as_function(sprintf("r%s", tmp$dist)), silent = TRUE)
+    dist_fn = try(get(sprintf("r%s", tmp$dist)), silent = TRUE)
     args = c(list(n = n), tmp[2:3], dots)
     return(rlang::exec(dist_fn, !!!args))
   }
@@ -555,9 +555,9 @@ rdist = function(dist, n, ...) {
 #' @export
 #' @concept distributions
 ddist = function(dist, x, ...) {
-  reparam_fn = try(rlang::as_function(sprintf(".reparam.%s", dist)), silent = TRUE)
+  reparam_fn = try(get(sprintf(".reparam.%s", dist)), silent = TRUE)
   if (inherits(reparam_fn, "try-error")) {
-    dist_fn = try(rlang::as_function(sprintf("d%s", dist)), silent = TRUE)
+    dist_fn = try(get(sprintf("d%s", dist)), silent = TRUE)
     if (inherits(dist_fn, "try-error")) {
       stop(
         "can't resolve function: ",
@@ -570,7 +570,7 @@ ddist = function(dist, x, ...) {
     param = utils::head(rlang::list2(...), 2)
     dots = utils::tail(rlang::list2(...), -2)
     tmp = rlang::exec(reparam_fn, !!!param)
-    dist_fn = try(rlang::as_function(sprintf("d%s", tmp$dist)), silent = TRUE)
+    dist_fn = try(get(sprintf("d%s", tmp$dist)), silent = TRUE)
     args = c(list(x = x), tmp[2:3], dots)
     return(rlang::exec(dist_fn, !!!args))
   }
@@ -583,9 +583,9 @@ ddist = function(dist, x, ...) {
 #' @export
 #' @concept distributions
 pdist = function(dist, q, ...) {
-  reparam_fn = try(rlang::as_function(sprintf(".reparam.%s", dist)), silent = TRUE)
+  reparam_fn = try(get(sprintf(".reparam.%s", dist)), silent = TRUE)
   if (inherits(reparam_fn, "try-error")) {
-    dist_fn = try(rlang::as_function(sprintf("p%s", dist)), silent = TRUE)
+    dist_fn = try(get(sprintf("p%s", dist)), silent = TRUE)
     if (inherits(dist_fn, "try-error")) {
       stop(
         "can't resolve function: ",
@@ -598,7 +598,7 @@ pdist = function(dist, q, ...) {
     param = utils::head(rlang::list2(...), 2)
     dots = utils::tail(rlang::list2(...), -2)
     tmp = rlang::exec(reparam_fn, !!!param)
-    dist_fn = try(rlang::as_function(sprintf("p%s", tmp$dist)), silent = TRUE)
+    dist_fn = try(get(sprintf("p%s", tmp$dist)), silent = TRUE)
     args = c(list(q = q), tmp[2:3], dots)
     return(rlang::exec(dist_fn, !!!args))
   }
@@ -611,9 +611,9 @@ pdist = function(dist, q, ...) {
 #' @export
 #' @concept distributions
 qdist = function(dist, p, ...) {
-  reparam_fn = try(rlang::as_function(sprintf(".reparam.%s", dist)), silent = TRUE)
+  reparam_fn = try(get(sprintf(".reparam.%s", dist)), silent = TRUE)
   if (inherits(reparam_fn, "try-error")) {
-    dist_fn = try(rlang::as_function(sprintf("q%s", dist)), silent = TRUE)
+    dist_fn = try(get(sprintf("q%s", dist)), silent = TRUE)
     if (inherits(dist_fn, "try-error")) {
       stop(
         "can't resolve function: ",
@@ -626,7 +626,7 @@ qdist = function(dist, p, ...) {
     param = utils::head(rlang::list2(...), 2)
     dots = utils::tail(rlang::list2(...), -2)
     tmp = rlang::exec(reparam_fn, !!!param)
-    dist_fn = try(rlang::as_function(sprintf("q%s", tmp$dist)), silent = TRUE)
+    dist_fn = try(get(sprintf("q%s", tmp$dist)), silent = TRUE)
     args = c(list(p = p), tmp[2:3], dots)
     return(rlang::exec(dist_fn, !!!args))
   }
@@ -1475,7 +1475,7 @@ pgamma4 = function(
 # Negative binomial; ----
 
 
-#' @inherit stats::rnbinom
+#' @inherit stats::rnbinom return title description details seealso
 #' @inheritParams reparam-dist
 #'
 #' @export
@@ -1490,7 +1490,7 @@ rnbinom2 = function(n, mean, sd = sqrt(mean)) {
   )
 }
 
-#' @inherit stats::qnbinom
+#' @inherit stats::qnbinom return title description details seealso
 #' @inheritParams reparam-dist
 #'
 #' @export
@@ -1517,7 +1517,7 @@ qnbinom2 = function(
   )
 }
 
-#' @inherit stats::dnbinom
+#' @inherit stats::dnbinom return title description details seealso
 #' @inheritParams reparam-dist
 #'
 #' @export
@@ -1532,7 +1532,7 @@ dnbinom2 = function(x, mean, sd = sqrt(mean), log = FALSE) {
   )
 }
 
-#' @inherit stats::pnbinom
+#' @inherit stats::pnbinom return title description details seealso
 #' @inheritParams reparam-dist
 #'
 #' @export

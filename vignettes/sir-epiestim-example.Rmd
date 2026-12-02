@@ -17,13 +17,9 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup}
-devtools::load_all(quiet = TRUE)
-library(ggplot2)
-library(dplyr)
-library(tidyr)
-source(.here("vignettes/setup.R"))
+source(pitw::.here("vignettes/setup.R"))
 .gg_pedantic(size = 0.5)
-fig_dir = .here("vignettes", "main", "fig")
+fig_dir = pitw::.here("vignettes", "main", "fig")
 set.seed(1001)
 ```
 
@@ -60,7 +56,7 @@ sir_model = function(t, R0, g) {
   }
   out = deSolve::ode(y=init,times=time,eqn,parms=parameters)
   out = as.data.frame(out)
-  out %>% mutate(
+  out %>% dplyr::mutate(
     R_t = R0 * S,
     incid = parameters["beta"]*S*I
   )
@@ -69,15 +65,15 @@ sir_model = function(t, R0, g) {
 
 tmp = sir_model(100, 2, 1/5)
 
-ggplot(tmp, aes(x=time))+
-  geom_line(aes(y=S,colour = "susceptible"))+
-  geom_line(aes(y=I,colour = "infected"))+
-  geom_line(aes(y=incid,colour = "new cases"))+
-  geom_line(aes(y=R,colour = "recovered"))
+ggplot2::ggplot(tmp, ggplot2::aes(x=time))+
+  ggplot2::geom_line(ggplot2::aes(y=S,colour = "susceptible"))+
+  ggplot2::geom_line(ggplot2::aes(y=I,colour = "infected"))+
+  ggplot2::geom_line(ggplot2::aes(y=incid,colour = "new cases"))+
+  ggplot2::geom_line(ggplot2::aes(y=R,colour = "recovered"))
 
-ggplot(tmp, aes(x=time))+
-  geom_line(
-    aes(y=R_t,colour = "R_t")
+ggplot2::ggplot(tmp, ggplot2::aes(x=time))+
+  ggplot2::geom_line(
+    ggplot2::aes(y=R_t,colour = "R_t")
     
   )
 
@@ -100,7 +96,7 @@ scenarios = tidyr::crossing(
   dplyr::cross_join(tmp) %>%
   dplyr::mutate(
     cases = round(incid*N),
-    obs = rbinom(dplyr::n(), cases, pObs)
+    obs = stats::rbinom(dplyr::n(), cases, pObs)
   ) %>%
   dplyr::group_by(run,N,pObs) %>%
   dplyr::glimpse()
@@ -149,10 +145,10 @@ results = scenarios %>% dplyr::group_modify(function(d,g,...) {
   
   tmp = d %>% 
     # filter(obs>0) %>% 
-    inner_join(
+    dplyr::inner_join(
       ee$R %>% 
-        mutate(window = t_end-t_start+1) %>%
-        select(time = t_end, window=window, mean=`Mean(R)`, sd = `Std(R)`), 
+        dplyr::mutate(window = t_end-t_start+1) %>%
+        dplyr::select(time = t_end, window=window, mean=`Mean(R)`, sd = `Std(R)`), 
       by = "time"
     )
   
@@ -187,24 +183,24 @@ scores = results %>%
     calibration=NA_real_
   ) %>%
   dplyr::group_by(N, pObs, dist, link, calibration, window) %>%
-  prediction_scores(threshold = 1) %>% 
+  pitw::prediction_scores() %>% 
   dplyr::inner_join(tmp, by=c("N","pObs"))
 
 
-plotdata = scores %>% ungroup() %>% mutate(
-  H0_B_pit = b_pit_significance(B_pit = B_pit, n_predictions = n_predictions) %>% pull(p_value) > 0.05,
-  H0_U_pit = u_pit_significance(U_pit = U_pit, n_predictions = n_predictions) %>% pull(p_value) > 0.05,
-  H0_D_pit = d_pit_significance(D_pit = D_pit, n_predictions = n_predictions) %>% pull(p_value) > 0.05,
+plotdata = scores %>% dplyr::ungroup() %>% dplyr::mutate(
+  H0_B_pit = pitw::b_pit_significance(B_pit = B_pit, n_predictions = n_predictions) %>% dplyr::pull(p_value) > 0.05,
+  H0_U_pit = pitw::u_pit_significance(U_pit = U_pit, n_predictions = n_predictions) %>% dplyr::pull(p_value) > 0.05,
+  H0_D_pit = pitw::d_pit_significance(D_pit = D_pit, n_predictions = n_predictions) %>% dplyr::pull(p_value) > 0.05,
   `P(obs)`=as.factor(pObs),
   window = as.factor(window)
   # timing = cut(time, c(-Inf,30,60,Inf), labels=c("growth","peak","resolution"))
 )
 
-signif = tibble(
+signif = dplyr::tibble(
   n_predictions = 100,
-  B_crit = b_pit_significance(B_pit = NA, n_predictions = n_predictions),
-  U_crit = u_pit_significance(U_pit = NA, n_predictions = n_predictions),
-  D_crit = d_pit_significance(D_pit = NA, n_predictions = n_predictions)
+  B_crit = pitw::b_pit_significance(B_pit = NA, n_predictions = n_predictions),
+  U_crit = pitw::u_pit_significance(U_pit = NA, n_predictions = n_predictions),
+  D_crit = pitw::d_pit_significance(D_pit = NA, n_predictions = n_predictions)
 )
 ```
 
@@ -212,46 +208,46 @@ signif = tibble(
 
 ```{r}
 
-p5a = ggplot(plotdata, aes(x=max_obs,y=bias, colour=window, fill=window))+
-  geom_point()+
-  geom_smooth(se=TRUE)+
-  scale_x_log10()+
-  xlab("peak observed case count")+
-  ylab("absolute bias")+
-  geom_hline(yintercept = 0, linetype="solid")
+p5a = ggplot2::ggplot(plotdata, ggplot2::aes(x=max_obs,y=bias, colour=window, fill=window))+
+  ggplot2::geom_point()+
+  ggplot2::geom_smooth(se=TRUE)+
+  ggplot2::scale_x_log10()+
+  ggplot2::xlab("peak observed case count")+
+  ggplot2::ylab("absolute bias")+
+  ggplot2::geom_hline(yintercept = 0, linetype="solid")
 
-p5b = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=B_pit))+
-  geom_point()+
-  geom_smooth(se=TRUE)+
-  scale_x_log10()+
-  xlab("peak observed case count")+
-  ylab(expression(B[pit])) + #"baseline pit-w")+
-  geom_hline(yintercept = 0, linetype="solid")+
-  geom_hline(yintercept = signif$B_crit$critical_0.05, linetype="dashed")
+p5b = ggplot2::ggplot(plotdata, ggplot2::aes(x=max_obs, colour = window, fill=window, y=B_pit))+
+  ggplot2::geom_point()+
+  ggplot2::geom_smooth(se=TRUE)+
+  ggplot2::scale_x_log10()+
+  ggplot2::xlab("peak observed case count")+
+  ggplot2::ylab(expression(B[pit])) + #"baseline pit-w")+
+  ggplot2::geom_hline(yintercept = 0, linetype="solid")+
+  ggplot2::geom_hline(yintercept = signif$B_crit$critical_0.05, linetype="dashed")
   #+
   #scale_color_manual(values=list("TRUE"="blue","FALSE"="red"), guide=NULL)
 
-p5c = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=D_pit))+
-  geom_point()+
-  geom_smooth(se=TRUE)+
-  scale_x_log10()+
-  xlab("peak observed case count")+
-  ylab(expression(D[pit]))+ #"directed pit-w")+
-  geom_hline(yintercept = 0, linetype="solid")+
-  geom_hline(yintercept = signif$D_crit$critical_0.05, linetype="dashed")+
-  geom_hline(yintercept = -signif$D_crit$critical_0.05, linetype="dashed")
+p5c = ggplot2::ggplot(plotdata, ggplot2::aes(x=max_obs, colour = window, fill=window, y=D_pit))+
+  ggplot2::geom_point()+
+  ggplot2::geom_smooth(se=TRUE)+
+  ggplot2::scale_x_log10()+
+  ggplot2::xlab("peak observed case count")+
+  ggplot2::ylab(expression(D[pit]))+ #"directed pit-w")+
+  ggplot2::geom_hline(yintercept = 0, linetype="solid")+
+  ggplot2::geom_hline(yintercept = signif$D_crit$critical_0.05, linetype="dashed")+
+  ggplot2::geom_hline(yintercept = -signif$D_crit$critical_0.05, linetype="dashed")
 
   #+
   #scale_color_manual(values=list("TRUE"="blue","FALSE"="red"), guide=NULL)
 # 
-p5d = ggplot(plotdata, aes(x=max_obs, colour = window, fill=window, y=U_pit))+
-  geom_point()+
-  geom_smooth(se=TRUE)+
-  scale_x_log10()+
-  xlab("peak observed case count")+
-  ylab(expression(U[pit])) + #"undirected pit-w")+
-  geom_hline(yintercept = 0, linetype="solid")+
-  geom_hline(yintercept = signif$U_crit$critical_0.05, linetype="dashed")
+p5d = ggplot2::ggplot(plotdata, ggplot2::aes(x=max_obs, colour = window, fill=window, y=U_pit))+
+  ggplot2::geom_point()+
+  ggplot2::geom_smooth(se=TRUE)+
+  ggplot2::scale_x_log10()+
+  ggplot2::xlab("peak observed case count")+
+  ggplot2::ylab(expression(U[pit])) + #"undirected pit-w")+
+  ggplot2::geom_hline(yintercept = 0, linetype="solid")+
+  ggplot2::geom_hline(yintercept = signif$U_crit$critical_0.05, linetype="dashed")
 
 p5 = p5a+p5b+p5c+p5d+patchwork::plot_layout(guides="collect",axes="collect")+
   patchwork::plot_annotation(tag_level="A")
@@ -289,28 +285,28 @@ lines provide benchmarks for reading the figure.
 ```{r}
 
 
-p6a = ggplot(plotdata, aes(x=max_obs, colour = window,y=mean_crps))+
-  geom_point()+
-  geom_smooth(se=TRUE)+
-  scale_x_log10()+
-  xlab("peak observed case count")+
-  ylab("mean CRPS")
+p6a = ggplot2::ggplot(plotdata, ggplot2::aes(x=max_obs, colour = window,y=mean_crps))+
+  ggplot2::geom_point()+
+  ggplot2::geom_smooth(se=TRUE)+
+  ggplot2::scale_x_log10()+
+  ggplot2::xlab("peak observed case count")+
+  ggplot2::ylab("mean CRPS")
 
-p6b = ggplot(plotdata, aes(x=max_obs, colour = window,y=mean_coverage.0.5))+
-  geom_point()+
-  geom_smooth(se=TRUE)+
-  scale_x_log10()+
-  xlab("peak observed case count")+
-  ylab("unadj IQR coverage")+
-  geom_hline(yintercept = 0.5, linetype="solid")
+p6b = ggplot2::ggplot(plotdata, ggplot2::aes(x=max_obs, colour = window,y=mean_coverage.0.5))+
+  ggplot2::geom_point()+
+  ggplot2::geom_smooth(se=TRUE)+
+  ggplot2::scale_x_log10()+
+  ggplot2::xlab("peak observed case count")+
+  ggplot2::ylab("unadj IQR coverage")+
+  ggplot2::geom_hline(yintercept = 0.5, linetype="solid")
 
-p6c = ggplot(plotdata, aes(x=max_obs, colour = window,y=mean_coverage.0.5_adj))+
-  geom_point()+
-  geom_smooth(se=TRUE)+
-  scale_x_log10()+
-  xlab("peak observed case count")+
-  ylab("adj IQR coverage")+
-  geom_hline(yintercept = 0.5, linetype="solid")
+p6c = ggplot2::ggplot(plotdata, ggplot2::aes(x=max_obs, colour = window,y=mean_coverage.0.5_adj))+
+  ggplot2::geom_point()+
+  ggplot2::geom_smooth(se=TRUE)+
+  ggplot2::scale_x_log10()+
+  ggplot2::xlab("peak observed case count")+
+  ggplot2::ylab("adj IQR coverage")+
+  ggplot2::geom_hline(yintercept = 0.5, linetype="solid")
 
 # p6d = ggplot(plotdata, aes(x=max_obs, colour = window,y=P_misclass))+
 #   geom_point()+

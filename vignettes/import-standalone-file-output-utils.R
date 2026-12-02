@@ -33,6 +33,8 @@
 # - systemfonts
 # - utils
 # ---
+
+`%>%` = magrittr::`%>%`
 # This set of functions are implicated in saving files
 
 # Standard sizes ----

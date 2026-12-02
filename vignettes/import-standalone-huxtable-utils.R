@@ -18,7 +18,10 @@
 #    - tidyr
 #    - tidyselect
 #    - utils
+#    - magrittr
 # ---
+
+`%>%` = magrittr::`%>%`
 
 # Formatting ----
 
@@ -79,7 +82,7 @@
 
 #' @noRd
 #' @examples
-#' .hux_used_fonts(iris %>% .hux_default_layout(defaultFont="Roboto"))
+#' .hux_used_fonts(iris %>% .hux_default_layout(defaultFont = "Roboto"))
 .hux_used_fonts = function(hux) {
   tmp2 = attributes(hux)
   return(unique(as.vector(tmp2$font)))
@@ -190,7 +193,11 @@
       huxtable::everywhere,
       defaultFontSize
     ) %>%
-    huxtable::set_font(huxtable::everywhere, huxtable::everywhere, defaultFont)
+    huxtable::set_font(
+      huxtable::everywhere,
+      huxtable::everywhere,
+      defaultFont
+    )
 }
 
 #' Add a footer row as a final row in a huxtable
@@ -214,7 +221,11 @@
       fill = "",
       copy_cell_props = TRUE
     ) %>%
-    huxtable::set_bottom_border(huxtable::final(1), huxtable::everywhere, 0) %>%
+    huxtable::set_bottom_border(
+      huxtable::final(1),
+      huxtable::everywhere,
+      0
+    ) %>%
     huxtable::set_wrap(huxtable::final(1), huxtable::everywhere, TRUE)
 }
 
@@ -287,7 +298,9 @@
 }
 
 .as_symbol_list.quosures = function(x, ...) {
-  x %>% lapply(rlang::as_label) %>% dplyr::syms()
+  x %>%
+    lapply(rlang::as_label) %>%
+    dplyr::syms()
 }
 
 .as_symbol_list.list = function(x, ...) {
@@ -299,7 +312,9 @@
 }
 
 .as_join_list = function(symbols) {
-  sapply(symbols, rlang::as_label) %>% unlist() %>% as.character()
+  sapply(symbols, rlang::as_label) %>%
+    unlist() %>%
+    as.character()
 }
 
 # tmp = tibble::tibble( x = c("b","a","b","a","b","a"), y = factor(c("d","e","f","d","e","f")))
@@ -380,7 +395,9 @@
   if (!is.character(colGroupVars)) {
     colGroupVars = .as_join_list(colGroupVars)
   }
-  left = colnames(df) %>% intersect(rowGroupVars) %>% intersect(col)
+  left = colnames(df) %>%
+    intersect(rowGroupVars) %>%
+    intersect(col)
   if (length(left) == 1) {
     return(TRUE)
   }
@@ -549,7 +566,7 @@
     stringsAsFactors = FALSE
   )
   colnames(topCornerHux) = colnames(rowHux)
-  #browser()
+  # browser()
   fullHux = dplyr::bind_cols(
     dplyr::bind_rows(topCornerHux, rowHux),
     dplyr::bind_rows(colHux, hux)
@@ -577,7 +594,7 @@
       rowIndex = length(tmpVars)
       l = min(mergeCols) + xOffset
       lr = c(min(mergeCols), max(mergeCols)) + xOffset
-      #fullHux = fullHux %>% huxtable::set_align(col=lr, row=rowIndex, "center")
+      # fullHux = fullHux %>% huxtable::set_align(col=lr, row=rowIndex, "center")
       fullHux = fullHux %>% huxtable::merge_cells(col = lr, row = rowIndex)
       # column borders?
     }

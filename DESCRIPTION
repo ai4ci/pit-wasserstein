@@ -1,6 +1,6 @@
 Package: pitw
 Title: PIT-Wasserstein Metrics for Diagnosing Dispersion Miscalibration
-Version: 0.0.1
+Version: 0.0.2
 Authors@R: 
     person("Rob", "Challen", , "rob.challen@bristol.ac.uk", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-5504-7768"))
@@ -13,6 +13,7 @@ Description: Implements the PIT-Wasserstein family of metrics for diagnosing
     CRPS calculation, simulation helpers, and diagnostic visualisation tools.
 License: MIT + file LICENSE
 Config/roxygen2/version: 8.1.1
+Config/build/copy-method: copy
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE, packages = "pkgtools", roclets = c("collate", "namespace", "pkgtools::pkgtools_rd", "pkgtools::pkgtools_unit"))
 Imports: 
@@ -52,9 +53,10 @@ Suggests:
     devtools,
     forcats,
     patchwork
-URL: https://ai4ci.github.io/pit-wasserstein,
-    https://github.com/ai4ci/pit-wasserstein,
+URL: https://ai4ci.github.io/pit-wasserstein/,
+    https://github.com/ai4ci/pit-wasserstein/,
     https://doi.org/10.5281/zenodo.24555797
 Config/Needs/build: terminological/pkgtools
 VignetteBuilder: knitr
+Language: en-GB
 Config/testthat/edition: 3
