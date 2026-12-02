@@ -19,7 +19,7 @@ library(dplyr)
 #>     intersect, setdiff, setequal, union
 library(tidyr)
 library(purrr)
-source(.here("vignettes/setup.R"))
+source(pitw::.here("vignettes/setup.R"))
 .gg_pedantic(size = 0.5)
 #> Warning: The requested font(s): [Roboto], are not present on the system. Alternatives will be used.
 #> This warning is displayed once per session.
@@ -59,8 +59,8 @@ lets us measure the change in these PITs.
 # predictive distribution reported as `report`.
 misspecified <- function(truth, report, kappa, kappa_reported = kappa,
                          bias = 1, n = 2000) {
-  w <- rlang::as_function(sprintf("r%s", truth))(n, 1, kappa)
-  pit_w(rep(1, n), bias / w, kappa_reported, dist = report, link = "log")
+  w <- get(sprintf("r%s", truth))(n, 1, kappa)
+  pitw::pit_w(rep(1, n), bias / w, kappa_reported, dist = report, link = "log")
 }
 ```
 
@@ -69,10 +69,10 @@ distribution function invert one another at the tested probabilities.
 
 ``` r
 
-map_dfr(c("gamma4", "lnorm4", "norm4"), function(f) {
-  q <- rlang::as_function(sprintf("q%s", f))(0.9, 2, 0.5)
-  tibble(family = f, q90 = q,
-         recovered_p = rlang::as_function(sprintf("p%s", f))(q, 2, 0.5))
+purrr::map_dfr(c("gamma4", "lnorm4", "norm4"), function(f) {
+  q <- get(sprintf("q%s", f))(0.9, 2, 0.5)
+  dplyr::tibble(family = f, q90 = q,
+         recovered_p = get(sprintf("p%s", f))(q, 2, 0.5))
 })
 #> # A tibble: 3 × 3
 #>   family   q90 recovered_p
@@ -88,10 +88,10 @@ the simulated scores.
 
 ``` r
 
-map_dfr(c(0.3, 0.6, 1.0), function(k) {
-  misspecified("gamma4", "gamma4", k) |> mutate(kappa = k)
+purrr::map_dfr(c(0.3, 0.6, 1.0), function(k) {
+  misspecified("gamma4", "gamma4", k) |> dplyr::mutate(kappa = k)
 }) |>
-  transmute(kappa, B_pit, U_pit, D_pit)
+  dplyr::transmute(kappa, B_pit, U_pit, D_pit)
 #> # A tibble: 3 × 4
 #>   kappa   B_pit   U_pit    D_pit
 #>   <dbl>   <dbl>   <dbl>    <dbl>
@@ -108,7 +108,7 @@ families, with 20 replicate estimators for each combination.
 
 ``` r
 
-grid <- crossing(
+grid <- tidyr::crossing(
   truth  = c("gamma4", "lnorm4"),
   report = c("gamma4", "lnorm4", "norm4"),
   kappa  = c(0.01, 0.1, 0.2, 0.4, 0.6, 0.8),
@@ -116,40 +116,40 @@ grid <- crossing(
 )
 
 sweep <- grid |>
-  mutate(score = pmap(list(truth, report, kappa),
+  dplyr::mutate(score = pmap(list(truth, report, kappa),
                       ~ misspecified(..1, ..2, ..3))) |>
-  unnest(score) |>
-  mutate(match = if_else(truth == report, "correct family", "misspecified"))
+  tidyr::unnest(score) |>
+  dplyr::mutate(match = dplyr::if_else(truth == report, "correct family", "misspecified"))
 
 summ <- sweep |>
-  group_by(truth, report, kappa, match) |>
-  summarise(across(c(B_pit, U_pit, D_pit), median), .groups = "drop")
+  dplyr::group_by(truth, report, kappa, match) |>
+  dplyr::summarise(dplyr::across(c(B_pit, U_pit, D_pit), median), .groups = "drop")
 ```
 
 ``` r
 
-crit <- tibble(
+crit <- dplyr::tibble(
   metric = c("B_pit", "U_pit", "D_pit"),
-  critical = c(b_pit_significance(NA, 2000)$critical_0.05,
-               u_pit_significance(NA, 2000)$critical_0.05,
-               d_pit_significance(NA, 2000)$critical_0.05)
+  critical = c(pitw::b_pit_significance(NA, 2000)$critical_0.05,
+               pitw::u_pit_significance(NA, 2000)$critical_0.05,
+               pitw::d_pit_significance(NA, 2000)$critical_0.05)
 )
 
 summ |>
-  pivot_longer(c(B_pit, U_pit, D_pit), names_to = "metric") |>
-  mutate(metric = factor(metric, c("B_pit", "U_pit", "D_pit"))) |>
-  ggplot(aes(kappa, value, colour = report, linetype = match)) +
-  geom_hline(yintercept = 0, colour = "grey70") +
-  geom_hline(data = crit, aes(yintercept = critical),
+  tidyr::pivot_longer(c(B_pit, U_pit, D_pit), names_to = "metric") |>
+  dplyr::mutate(metric = factor(metric, c("B_pit", "U_pit", "D_pit"))) |>
+  ggplot2::ggplot(ggplot2::aes(kappa, value, colour = report, linetype = match)) +
+  ggplot2::geom_hline(yintercept = 0, colour = "grey70") +
+  ggplot2::geom_hline(data = crit, ggplot2::aes(yintercept = critical),
              linetype = "dashed", colour = "grey40") +
-  geom_hline(data = filter(crit, metric == "D_pit"),
-             aes(yintercept = -critical),
+  ggplot2::geom_hline(data = dplyr::filter(crit, metric == "D_pit"),
+             ggplot2::aes(yintercept = -critical),
              linetype = "dashed", colour = "grey40") +
-  geom_line() +
-  geom_point(size = 0.8) +
-  facet_grid(metric ~ truth, scales = "free_y",
-             labeller = labeller(truth = ~ paste("true family:", .x))) +
-  labs(x = expression(paste("coefficient of variation  ", kappa)),
+  ggplot2::geom_line() +
+  ggplot2::geom_point(size = 0.8) +
+  ggplot2::facet_grid(metric ~ truth, scales = "free_y",
+             labeller = ggplot2::labeller(truth = ~ paste("true family:", .x))) +
+  ggplot2::labs(x = expression(paste("coefficient of variation  ", kappa)),
        y = NULL, colour = "reported as", linetype = NULL)
 ```
 
@@ -175,23 +175,23 @@ generating family.
 
 ``` r
 
-width_error <- crossing(kappa_reported = c(0.4, 0.5, 0.75, 0.9), rep = 1:20) |>
-  mutate(score = map(kappa_reported, ~ misspecified("gamma4", "gamma4", 0.6, .x))) |>
-  unnest(score) |>
-  transmute(scenario = "wrong width, right family", U_pit, D_pit)
+width_error <- tidyr::crossing(kappa_reported = c(0.4, 0.5, 0.75, 0.9), rep = 1:20) |>
+  dplyr::mutate(score = map(kappa_reported, ~ misspecified("gamma4", "gamma4", 0.6, .x))) |>
+  tidyr::unnest(score) |>
+  dplyr::transmute(scenario = "wrong width, right family", U_pit, D_pit)
 
 shape_error <- sweep |>
-  filter(match == "misspecified", kappa >= 0.6) |>
-  transmute(scenario = if_else(report == "norm4",
+  dplyr::filter(match == "misspecified", kappa >= 0.6) |>
+  dplyr::transmute(scenario = dplyr::if_else(report == "norm4",
                                "wrong skew (normal reported)",
                                "wrong tail (gamma/lnorm swapped)"),
             U_pit, D_pit)
 
-bind_rows(width_error, shape_error) |>
-  group_by(scenario) |>
-  summarise(median_U = median(U_pit),
-            median_abs_D = median(abs(D_pit)),
-            ratio = median(U_pit / abs(D_pit)))
+dplyr::bind_rows(width_error, shape_error) |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(median_U = stats::median(U_pit),
+            median_abs_D = stats::median(abs(D_pit)),
+            ratio = stats::median(U_pit / abs(D_pit)))
 #> # A tibble: 3 × 4
 #>   scenario                         median_U median_abs_D ratio
 #>   <chr>                               <dbl>        <dbl> <dbl>
@@ -202,14 +202,14 @@ bind_rows(width_error, shape_error) |>
 
 ``` r
 
-bind_rows(width_error, shape_error) |>
-  ggplot(aes(abs(D_pit), U_pit, colour = scenario)) +
-  geom_abline(slope = 1, intercept = 0, colour = "grey60") +
-  geom_point(size = 0.9, alpha = 0.7) +
-  coord_equal() +
-  labs(x = expression(paste("|", D[pit], "|")), y = expression(U[pit]),
+dplyr::bind_rows(width_error, shape_error) |>
+  ggplot2::ggplot(ggplot2::aes(abs(D_pit), U_pit, colour = scenario)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0, colour = "grey60") +
+  ggplot2::geom_point(size = 0.9, alpha = 0.7) +
+  ggplot2::coord_equal() +
+  ggplot2::labs(x = expression(paste("|", D[pit], "|")), y = expression(U[pit]),
        colour = NULL) +
-  theme(legend.position = "bottom", legend.direction = "vertical")
+  ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
 ```
 
 ![](model-misspecification_files/figure-html/ratio-plot-1.png)
@@ -235,19 +235,19 @@ the errors are skewed.
 
 ``` r
 
-bias_sweep <- crossing(
+bias_sweep <- tidyr::crossing(
   report = c("gamma4", "lnorm4", "norm4"),
-  bias   = c(1, 1.25, 1.6, 2),
+  bias_input   = c(1, 1.25, 1.6, 2),
   rep    = 1:20
 ) |>
-  mutate(score = pmap(list(report, bias),
+  dplyr::mutate(score = pmap(list(report, bias_input),
                       ~ misspecified("gamma4", ..1, 0.6, bias = ..2))) |>
-  unnest(score)
+  tidyr::unnest(score)
 
 bias_sweep |>
-  group_by(report, bias) |>
-  summarise(across(c(B_pit, U_pit, D_pit), median), .groups = "drop") |>
-  pivot_wider(names_from = bias, values_from = c(B_pit, U_pit, D_pit))
+  dplyr::group_by(report, bias_input) |>
+  dplyr::summarise(dplyr::across(c(B_pit, U_pit, D_pit), median), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = bias_input, values_from = c(B_pit, U_pit, D_pit))
 #> # A tibble: 3 × 13
 #>   report B_pit_1 B_pit_1.25 B_pit_1.6 B_pit_2 U_pit_1 U_pit_1.25 U_pit_1.6
 #>   <chr>    <dbl>      <dbl>     <dbl>   <dbl>   <dbl>      <dbl>     <dbl>
@@ -261,13 +261,13 @@ bias_sweep |>
 ``` r
 
 bias_sweep |>
-  pivot_longer(c(B_pit, U_pit, D_pit), names_to = "metric") |>
-  mutate(metric = factor(metric, c("B_pit", "U_pit", "D_pit"))) |>
-  ggplot(aes(factor(bias), value, colour = report, fill = report)) +
-  geom_hline(yintercept = 0, colour = "grey70") +
-  geom_boxplot(outliers = FALSE, alpha = 0.2) +
-  facet_wrap(~ metric, scales = "free_y") +
-  labs(x = "multiplicative bias", y = NULL, colour = NULL, fill = NULL)
+  tidyr::pivot_longer(c(B_pit, U_pit, D_pit), names_to = "metric") |>
+  dplyr::mutate(metric = factor(metric, c("B_pit", "U_pit", "D_pit"))) |>
+  ggplot2::ggplot(ggplot2::aes(factor(bias_input), value, colour = report, fill = report)) +
+  ggplot2::geom_hline(yintercept = 0, colour = "grey70") +
+  ggplot2::geom_boxplot(outliers = FALSE, alpha = 0.2) +
+  ggplot2::facet_wrap(~ metric, scales = "free_y") +
+  ggplot2::labs(x = "multiplicative bias", y = NULL, colour = NULL, fill = NULL)
 ```
 
 ![](model-misspecification_files/figure-html/bias-plot-1.png)

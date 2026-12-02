@@ -6,7 +6,8 @@
   : Generate a CRPS calculating function based on a parametrised
   distribution name
 - [`pit_w()`](https://ai4ci.github.io/pit-wasserstein/reference/pit_w.md)
-  : Calculate a pit-wasserstein value for a single estimator
+  : Calculate a pit-wasserstein value for a single parametrised
+  estimator
 - [`prediction_scores()`](https://ai4ci.github.io/pit-wasserstein/reference/prediction_scores.md)
   : Score a parametrised probability distribution
 

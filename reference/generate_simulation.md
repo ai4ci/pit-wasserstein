@@ -69,13 +69,12 @@ config %>% generate_simulation()
 #> interfacer: development mode active (test environment).
 #> This message is displayed once every 8 hours.
 #> Warning: unexpected groups in the return value of generate_simulation(...):
-#> observed: samples+link+dist+bias_dist+bias_location+bias_scale+sharpness_dist+sharpness_location+sharpness_scale+run_id+calibration+adjust
-#> expected: <any>+dist+link+calibration+adjust
+#> observed: samples+link+dist+bias_dist+bias_location+bias_scale+sharpness_dist+sharpness_location+sharpness_scale+run_id+calibration
+#> expected: <any>+dist+link+calibration
 #> Warning: ireturn validation did not pass without changing the value. 
-#> # A tibble: 100 × 16
+#> # A tibble: 100 × 15
 #> # Groups:   samples, bias_dist, bias_location, bias_scale, sharpness_dist,
-#> #   sharpness_location, sharpness_scale, run_id, dist, link, calibration,
-#> #   adjust [1]
+#> #   sharpness_location, sharpness_scale, run_id, dist, link, calibration [1]
 #>    samples link     dist  bias_dist bias_location bias_scale sharpness_dist
 #>  *   <int> <chr>    <chr> <chr>             <dbl>      <dbl> <chr>         
 #>  1     100 identity norm  norm                  0          1 lnorm4        
@@ -89,7 +88,7 @@ config %>% generate_simulation()
 #>  9     100 identity norm  norm                  0          1 lnorm4        
 #> 10     100 identity norm  norm                  0          1 lnorm4        
 #> # ℹ 90 more rows
-#> # ℹ 9 more variables: sharpness_location <dbl>, sharpness_scale <dbl>,
+#> # ℹ 8 more variables: sharpness_location <dbl>, sharpness_scale <dbl>,
 #> #   run_id <int>, calibration <dbl>, estimate_id <int>, true_value <dbl>,
-#> #   location <dbl>, scale <dbl>, adjust <chr>
+#> #   location <dbl>, scale <dbl>
 ```

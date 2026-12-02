@@ -2,24 +2,7 @@
 
 ``` r
 
-# library(pitw)
-devtools::load_all()
-#> ℹ Loading pitw
-library(ggplot2)
-library(dplyr)
-#> 
-#> Attaching package: 'dplyr'
-#> 
-#> The following objects are masked from 'package:stats':
-#> 
-#>     filter, lag
-#> 
-#> The following objects are masked from 'package:base':
-#> 
-#>     intersect, setdiff, setequal, union
-library(tidyr)
-library(purrr)
-source(.here("vignettes/setup.R"))
+source(pitw::.here("vignettes/setup.R"))
 set.seed(101)
 ```
 
@@ -80,18 +63,18 @@ Donsker’s theorem gives the limit of the scaled difference.
 ``` r
 
 # The empirical process of uniform PIT values, for increasing n.
-tibble(n = c(20L, 100L, 1000L)) |>
-  mutate(draw = map(n, ~ {
-    u <- sort(runif(.x))
-    tibble(t = u, alpha = sqrt(.x) * (seq_along(u) / .x - u))
+dplyr::tibble(n = c(20L, 100L, 1000L)) |>
+  dplyr::mutate(draw = purrr::map(n, ~ {
+    u <- sort(stats::runif(.x))
+    dplyr::tibble(t = u, alpha = sqrt(.x) * (seq_along(u) / .x - u))
   })) |>
-  unnest(draw) |>
-  ggplot(aes(t, alpha)) +
-  geom_hline(yintercept = 0, colour = "grey70") +
-  geom_step(linewidth = 0.3) +
-  facet_wrap(~ n, labeller = label_both) +
-  labs(x = "t", y = expression(alpha[n](t))) +
-  theme_minimal()
+  tidyr::unnest(draw) |>
+  ggplot2::ggplot(ggplot2::aes(t, alpha)) +
+  ggplot2::geom_hline(yintercept = 0, colour = "grey70") +
+  ggplot2::geom_step(linewidth = 0.3) +
+  ggplot2::facet_wrap(~ n, labeller = ggplot2::label_both) +
+  ggplot2::labs(x = "t", y = expression(alpha[n](t))) +
+  ggplot2::theme_minimal()
 ```
 
 ![](significance-testing_files/figure-html/empirical-process-1.png)
@@ -127,16 +110,16 @@ vertical difference.
 ``` r
 
 # The same empirical process summarised three ways.
-u <- sort(runif(60))
-tibble(t = u, Fn = seq_along(u) / 60) |>
-  ggplot(aes(t)) +
-  geom_ribbon(aes(ymin = pmin(Fn, t), ymax = pmax(Fn, t)),
+u <- sort(stats::runif(60))
+dplyr::tibble(t = u, Fn = seq_along(u) / 60) |>
+  ggplot2::ggplot(ggplot2::aes(t)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = pmin(Fn, t), ymax = pmax(Fn, t)),
               fill = "steelblue", alpha = 0.3) +
-  geom_step(aes(y = Fn)) +
-  geom_abline(slope = 1, intercept = 0, colour = "grey50") +
-  labs(x = "t", y = expression(F[n](t)),
+  ggplot2::geom_step(ggplot2::aes(y = Fn)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0, colour = "grey50") +
+  ggplot2::labs(x = "t", y = expression(F[n](t)),
        subtitle = "shaded area = PIT-Wasserstein; KS = tallest vertical gap") +
-  theme_minimal()
+  ggplot2::theme_minimal()
 ```
 
 ![](significance-testing_files/figure-html/norms-1.png)
@@ -192,7 +175,7 @@ pit_metrics <- function(v) {
        D = rowMeans((r - s) * sign(0.5 - r)))
 }
 
-null_pit <- function(n, reps = 4000) matrix(runif(n * reps), reps, n)
+null_pit <- function(n, reps = 4000) matrix(stats::runif(n * reps), reps, n)
 ```
 
 ## 3. The null of `B_pit`: an explicit formula
@@ -228,11 +211,11 @@ implementation:
 
 ``` r
 
-tibble(
+dplyr::tibble(
   quantity = c("mean", "q95", "q99"),
-  series   = c(integrate(function(x) 1 - p_l1_bridge(x), 0, 5,
+  series   = c(stats::integrate(function(x) 1 - pitw::p_l1_bridge(x), 0, 5,
                          subdivisions = 500L)$value,
-               q_l1_bridge(0.95), q_l1_bridge(0.99)),
+               pitw::q_l1_bridge(0.95), pitw::q_l1_bridge(0.99)),
   theory   = c(sqrt(2 * pi) / 8, NA, NA)
 )
 #> # A tibble: 3 × 3
@@ -250,13 +233,13 @@ independent uniform samples of finite size.
 
 ``` r
 
-map_dfr(c(25L, 50L, 100L, 400L), function(n) {
+purrr::map_dfr(c(25L, 50L, 100L, 400L), function(n) {
   b <- pit_metrics(null_pit(n))$W
-  tibble(n,
+  dplyr::tibble(n,
          mean_sqrt_n = sqrt(n) * mean(b),
          theory      = sqrt(2 * pi) / 8,
-         q95_sqrt_n  = sqrt(n) * quantile(b, 0.95),
-         size_0.05   = mean(b_pit_significance(b, n)$p_value < 0.05))
+         q95_sqrt_n  = sqrt(n) * stats::quantile(b, 0.95),
+         size_0.05   = mean(pitw::b_pit_significance(b, n)$p_value < 0.05))
 })
 #> # A tibble: 4 × 5
 #>       n mean_sqrt_n theory q95_sqrt_n size_0.05
@@ -302,16 +285,16 @@ Taking a signed integral is only available to us because we integrate.
 # Simulate Brownian bridges and evaluate both limiting functionals directly.
 sim_bridge <- function(reps = 2000, m = 1000) {
   t <- seq_len(m) / m
-  incr <- matrix(rnorm(reps * m, sd = sqrt(1 / m)), reps, m)
+  incr <- matrix(stats::rnorm(reps * m, sd = sqrt(1 / m)), reps, m)
   w <- t(apply(incr, 1, cumsum))                                     # Wiener
   b <- w - outer(w[, m], t)                                          # bridge
   wt <- matrix(sign(0.5 - t), reps, m, byrow = TRUE)
   list(signed = rowMeans(b * wt), absolute = rowMeans(abs(b)))
 }
 bridge <- sim_bridge()
-tibble(
+dplyr::tibble(
   quantity  = c("Var(int w B)", "E|int |B||"),
-  simulated = c(var(bridge$signed), mean(bridge$absolute)),
+  simulated = c(stats::var(bridge$signed), mean(bridge$absolute)),
   theory    = c(1 / 48, sqrt(2 * pi) / 8)
 )
 #> # A tibble: 2 × 3
@@ -329,12 +312,12 @@ shift.
 
 ``` r
 
-map_dfr(c(10L, 25L, 50L, 100L, 400L), function(n) {
+purrr::map_dfr(c(10L, 25L, 50L, 100L, 400L), function(n) {
   d <- pit_metrics(null_pit(n))$D
-  tibble(n,
-         n_var_D   = n * var(d),
+  dplyr::tibble(n,
+         n_var_D   = n * stats::var(d),
          theory    = 1 / 48,
-         size_0.05 = mean(d_pit_significance(d, n)$p_value < 0.05))
+         size_0.05 = mean(pitw::d_pit_significance(d, n)$p_value < 0.05))
 })
 #> # A tibble: 5 × 4
 #>       n n_var_D theory size_0.05
@@ -378,15 +361,15 @@ change the effect of estimating the location shift.
 
 # The limit process of section 5, compared to the unprojected bridge.
 t <- seq_len(1000) / 1000
-kap <- dnorm(qnorm(t)) / dnorm(0)
-incr <- matrix(rnorm(4000 * 1000, sd = sqrt(1 / 1000)), 4000, 1000)
+kap <- stats::dnorm(stats::qnorm(t)) / stats::dnorm(0)
+incr <- matrix(stats::rnorm(4000 * 1000, sd = sqrt(1 / 1000)), 4000, 1000)
 w <- t(apply(incr, 1, cumsum))
 b <- w - outer(w[, 1000], t)
 proj <- b - outer(b[, 500], kap)
-tibble(
+dplyr::tibble(
   limit = c("B (unprojected)", "U (projected)"),
   mean  = c(mean(rowMeans(abs(b))), mean(rowMeans(abs(proj)))),
-  q95   = c(quantile(rowMeans(abs(b)), 0.95), quantile(rowMeans(abs(proj)), 0.95))
+  q95   = c(stats::quantile(rowMeans(abs(b)), 0.95), stats::quantile(rowMeans(abs(proj)), 0.95))
 )
 #> # A tibble: 2 × 3
 #>   limit            mean   q95
@@ -401,21 +384,21 @@ heteroscedastic calibrated predictions:
 ``` r
 
 adjusted_pits <- function(n, reps, kappa) {
-  mu <- matrix(rnorm(n * reps, 10, 2), reps, n)
-  sc <- matrix(exp(rnorm(n * reps, 0, kappa)), reps, n)
-  x  <- matrix(rnorm(n * reps, mu, sc), reps, n)
+  mu <- matrix(stats::rnorm(n * reps, 10, 2), reps, n)
+  sc <- matrix(exp(stats::rnorm(n * reps, 0, kappa)), reps, n)
+  x  <- matrix(stats::rnorm(n * reps, mu, sc), reps, n)
   b  <- apply(mu - x, 1, median)
-  pnorm(x + b, mu, sc)
+  stats::pnorm(x + b, mu, sc)
 }
 
-pmap_dfr(crossing(n = c(25L, 76L, 400L), kappa = c(0, 0.5)),
+purrr::pmap_dfr(tidyr::crossing(n = c(25L, 76L, 400L), kappa = c(0, 0.5)),
          function(n, kappa) {
   u <- pit_metrics(adjusted_pits(n, 2000, kappa))$W
-  tibble(n, kappa,
-         q95_U = quantile(u, 0.95),
-         q95_B = q_l1_bridge(0.95) / sqrt(n),
-         ratio = quantile(u, 0.95) / (q_l1_bridge(0.95) / sqrt(n)),
-         size  = mean(u_pit_significance(u, n)$p_value < 0.05))
+  dplyr::tibble(n, kappa,
+         q95_U = stats::quantile(u, 0.95),
+         q95_B = pitw::q_l1_bridge(0.95) / sqrt(n),
+         ratio = stats::quantile(u, 0.95) / (pitw::q_l1_bridge(0.95) / sqrt(n)),
+         size  = mean(pitw::u_pit_significance(u, n)$p_value < 0.05))
 })
 #> # A tibble: 6 × 6
 #>       n kappa  q95_U  q95_B ratio   size
@@ -437,9 +420,9 @@ probabilities to a score of 0.05 with 76 independent predictions.
 
 ``` r
 
-bind_rows(
-  b_pit_significance(0.05, 76) |> transmute(null = "baseline (wrong here)", p_value),
-  u_pit_significance(0.05, 76) |> transmute(null = "adjusted (correct)", p_value)
+dplyr::bind_rows(
+  pitw::b_pit_significance(0.05, 76) |> dplyr::transmute(null = "baseline (wrong here)", p_value),
+  pitw::u_pit_significance(0.05, 76) |> dplyr::transmute(null = "adjusted (correct)", p_value)
 )
 #> # A tibble: 2 × 2
 #>   null                  p_value
@@ -485,17 +468,17 @@ constant scales.
 ``` r
 
 asymmetry <- function(c_cal, n = 2000, reps = 400) {
-  b  <- runif(reps, -1, 1)
-  k  <- runif(reps, 0, 2)
-  e  <- matrix(rnorm(n * reps), reps, n) + b
-  sc <- matrix(rlnorm(n * reps, log(c_cal), sqrt(log(k^2 + 1))), reps, n)
+  b  <- stats::runif(reps, -1, 1)
+  k  <- stats::runif(reps, 0, 2)
+  e  <- matrix(stats::rnorm(n * reps), reps, n) + b
+  sc <- matrix(stats::rlnorm(n * reps, log(c_cal), sqrt(log(k^2 + 1))), reps, n)
   z  <- -e / sc
-  c(link_space  = mean(pit_metrics(pnorm((-e + apply(e, 1, median)) / sc))$W),
-    probit_mean = mean(pit_metrics(pnorm(z - rowMeans(z)))$W),
-    probit_med  = mean(pit_metrics(pnorm(z - apply(z, 1, median)))$W))
+  c(link_space  = mean(pit_metrics(stats::pnorm((-e + apply(e, 1, median)) / sc))$W),
+    probit_mean = mean(pit_metrics(stats::pnorm(z - rowMeans(z)))$W),
+    probit_med  = mean(pit_metrics(stats::pnorm(z - apply(z, 1, median)))$W))
 }
 hi <- asymmetry(2); lo <- asymmetry(0.5)
-tibble(adjustment = names(hi), U_at_c_2 = hi, U_at_c_half = lo,
+dplyr::tibble(adjustment = names(hi), U_at_c_2 = hi, U_at_c_half = lo,
        asymmetry_pct = 100 * (hi - lo) / ((hi + lo) / 2))
 #> # A tibble: 3 × 4
 #>   adjustment  U_at_c_2 U_at_c_half asymmetry_pct
@@ -515,16 +498,16 @@ questions.
 ``` r
 
 adjusted_null <- function(n, bias, kappa, reps = 4000) {
-  e  <- matrix(rnorm(n * reps), reps, n) + bias
+  e  <- matrix(stats::rnorm(n * reps), reps, n) + bias
   sc <- if (kappa == 0) matrix(1, reps, n) else
-        matrix(rlnorm(n * reps, 0, sqrt(log(kappa^2 + 1))), reps, n)
-  d  <- pit_metrics(pnorm((-e + apply(e, 1, median)) / sc))$D
-  tibble(n, bias, kappa, n_var_D = n * var(d),
-         size = mean(d_pit_significance(d, n)$p_value < 0.05))
+        matrix(stats::rlnorm(n * reps, 0, sqrt(log(kappa^2 + 1))), reps, n)
+  d  <- pit_metrics(stats::pnorm((-e + apply(e, 1, median)) / sc))$D
+  dplyr::tibble(n, bias, kappa, n_var_D = n * stats::var(d),
+         size = mean(pitw::d_pit_significance(d, n)$p_value < 0.05))
 }
-pmap_dfr(crossing(n = c(100L, 400L), bias = c(0, 1), kappa = c(0, 0.5, 2)),
+purrr::pmap_dfr(tidyr::crossing(n = c(100L, 400L), bias = c(0, 1), kappa = c(0, 0.5, 2)),
          adjusted_null) |>
-  mutate(theory = 1 / 48)
+  dplyr::mutate(theory = 1 / 48)
 #> # A tibble: 12 × 6
 #>        n  bias kappa n_var_D   size theory
 #>    <int> <dbl> <dbl>   <dbl>  <dbl>  <dbl>
@@ -560,13 +543,13 @@ uniformity.
 
 ``` r
 
-map_dfr(c(0, 0.25, 0.5, 1, 2), function(k) {
+purrr::map_dfr(c(0, 0.25, 0.5, 1, 2), function(k) {
   n <- 5000; reps <- 200
-  e  <- matrix(rnorm(n * reps), reps, n)
+  e  <- matrix(stats::rnorm(n * reps), reps, n)
   sc <- if (k == 0) matrix(1, reps, n) else
-        matrix(rlnorm(n * reps, 0, sqrt(log(k^2 + 1))), reps, n)
-  u <- pnorm(-e / sc)
-  tibble(kappa = k,
+        matrix(stats::rlnorm(n * reps, 0, sqrt(log(k^2 + 1))), reps, n)
+  u <- stats::pnorm(-e / sc)
+  dplyr::tibble(kappa = k,
          E_B_pit   = mean(pit_metrics(u)$W),
          tail_mass = mean(u < 0.05 | u > 0.95))   # uniform => 0.10
 })
@@ -598,15 +581,15 @@ useful rather than inconvenient:
 ``` r
 
 sweep_c <- function(c_cal, kappa, n = 20000, reps = 100) {
-  e  <- matrix(rnorm(n * reps), reps, n)
+  e  <- matrix(stats::rnorm(n * reps), reps, n)
   sc <- if (kappa == 0) matrix(c_cal, reps, n) else
-        matrix(rlnorm(n * reps, log(c_cal), sqrt(log(kappa^2 + 1))), reps, n)
-  m <- pit_metrics(pnorm((-e + apply(e, 1, median)) / sc))
-  tibble(c_cal, kappa, U = mean(m$W), D = mean(m$D))
+        matrix(stats::rlnorm(n * reps, log(c_cal), sqrt(log(kappa^2 + 1))), reps, n)
+  m <- pit_metrics(stats::pnorm((-e + apply(e, 1, median)) / sc))
+  dplyr::tibble(c_cal, kappa, U = mean(m$W), D = mean(m$D))
 }
-pmap_dfr(crossing(c_cal = c(0.5, 0.8, 1, 1.25, 2), kappa = c(0, 0.5, 1, 2)),
+purrr::pmap_dfr(tidyr::crossing(c_cal = c(0.5, 0.8, 1, 1.25, 2), kappa = c(0, 0.5, 1, 2)),
          sweep_c) |>
-  pivot_wider(names_from = c_cal, values_from = c(U, D)) |>
+  tidyr::pivot_wider(names_from = c_cal, values_from = c(U, D)) |>
   print(width = Inf)
 #> # A tibble: 4 × 11
 #>   kappa  U_0.5  U_0.8     U_1 U_1.25    U_2  D_0.5  D_0.8        D_1  D_1.25
@@ -636,17 +619,17 @@ scenarios, fitting a separate median shift in each replicate.
 ``` r
 
 scenario <- function(label, bias, c_cal, kappa, n = 200L, reps = 400) {
-  e  <- matrix(rnorm(n * reps), reps, n) + bias
+  e  <- matrix(stats::rnorm(n * reps), reps, n) + bias
   sc <- if (kappa == 0) matrix(c_cal, reps, n) else
-        matrix(rlnorm(n * reps, log(c_cal), sqrt(log(kappa^2 + 1))), reps, n)
-  B  <- pit_metrics(pnorm(-e / sc))$W                       # unadjusted
-  m  <- pit_metrics(pnorm((-e + apply(e, 1, median)) / sc))         # adjusted
-  tibble(label, bias, c_cal, kappa,
-         B_pit = mean(b_pit_significance(B, n)$p_value < 0.05),
-         D_pit = mean(d_pit_significance(m$D, n)$p_value < 0.05),
-         U_pit = mean(u_pit_significance(m$W, n)$p_value < 0.05))
+        matrix(stats::rlnorm(n * reps, log(c_cal), sqrt(log(kappa^2 + 1))), reps, n)
+  B  <- pit_metrics(stats::pnorm(-e / sc))$W                       # unadjusted
+  m  <- pit_metrics(stats::pnorm((-e + apply(e, 1, median)) / sc))         # adjusted
+  dplyr::tibble(label, bias, c_cal, kappa,
+         B_pit = mean(pitw::b_pit_significance(B, n)$p_value < 0.05),
+         D_pit = mean(pitw::d_pit_significance(m$D, n)$p_value < 0.05),
+         U_pit = mean(pitw::u_pit_significance(m$W, n)$p_value < 0.05))
 }
-pmap_dfr(tribble(
+purrr::pmap_dfr(dplyr::tribble(
   ~label,                  ~bias, ~c_cal, ~kappa,
   "calibrated",                0,      1,      0,
   "pure bias",                 1,      1,      0,
@@ -685,16 +668,16 @@ of one, while the standard deviation of the simulated errors is 1.4.
 
 set.seed(2024)
 n  <- 120
-mu <- rnorm(n, 10, 2)
+mu <- stats::rnorm(n, 10, 2)
 sc <- rep(1, n)
-x  <- rnorm(n, mu + 0.8, 1.4)     # biased AND over-confident
+x  <- stats::rnorm(n, mu + 0.8, 1.4)     # biased AND over-confident
 
-s <- pit_w(x, mu, sc, dist = "norm", link = "identity")
+s <- pitw::pit_w(x, mu, sc, dist = "norm", link = "identity")
 
-bind_rows(
-  b_pit_significance(s$B_pit, n) |> transmute(metric = "B_pit", value = B_pit, p_value),
-  d_pit_significance(s$D_pit, n) |> transmute(metric = "D_pit", value = D_pit, p_value),
-  u_pit_significance(s$U_pit, n) |> transmute(metric = "U_pit", value = U_pit, p_value)
+dplyr::bind_rows(
+  pitw::b_pit_significance(s$B_pit, n) |> dplyr::transmute(metric = "B_pit", value = B_pit, p_value),
+  pitw::d_pit_significance(s$D_pit, n) |> dplyr::transmute(metric = "D_pit", value = D_pit, p_value),
+  pitw::u_pit_significance(s$U_pit, n) |> dplyr::transmute(metric = "U_pit", value = U_pit, p_value)
 )
 #> # A tibble: 3 × 3
 #>   metric  value  p_value
@@ -740,11 +723,11 @@ solves \\F(x_0;\mu_i) = 1 - q_i\\:
 calibrated_locations <- function(qs, x0, kappa, qfn) x0 / qfn(1 - qs, 1, kappa)
 
 qs <- seq(1, 199, 2) / 200
-tibble(
+dplyr::tibble(
   placement = c("naive quantiles", "calibrated"),
   B_pit = c(
-    pit_w(2.5, qgamma4(qs, 2.5, 0.5), 0.5, dist = "gamma4", link = "log")$B_pit,
-    pit_w(2.5, calibrated_locations(qs, 2.5, 0.5, qgamma4), 0.5,
+    pitw::pit_w(2.5, pitw::qgamma4(qs, 2.5, 0.5), 0.5, dist = "gamma4", link = "log")$B_pit,
+    pitw::pit_w(2.5, calibrated_locations(qs, 2.5, 0.5, pitw::qgamma4), 0.5,
           dist = "gamma4", link = "log")$B_pit)
 )
 #> # A tibble: 2 × 2

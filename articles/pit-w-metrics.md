@@ -2,27 +2,11 @@
 
 ``` r
 
-# library(pitw)
-devtools::load_all()
-#> ℹ Loading pitw
-library(ggplot2)
-library(dplyr)
-#> 
-#> Attaching package: 'dplyr'
-#> 
-#> The following objects are masked from 'package:stats':
-#> 
-#>     filter, lag
-#> 
-#> The following objects are masked from 'package:base':
-#> 
-#>     intersect, setdiff, setequal, union
-library(tidyr)
-source(.here("vignettes/setup.R"))
+source(pitw::.here("vignettes/setup.R"))
 .gg_pedantic(size = 0.5)
 #> Warning: The requested font(s): [Roboto], are not present on the system. Alternatives will be used.
 #> This warning is displayed once per session.
-fig_dir = .here("vignettes", "main", "fig")
+fig_dir = pitw::.here("vignettes", "main", "fig")
 set.seed(1001)
 ```
 
@@ -98,19 +82,19 @@ compare scores at similar ratios for estimators with different biases.
 bias_limit = 1
 conf_range = 2
 
-config = tibble(
+config = dplyr::tibble(
   sd_sd_mean = c(conf_range),
   sd_label = forcats::as_factor(c("heterogenous CIs"))
 ) %>%
-  group_by(sd_label, sd_sd_mean) %>%
-  reframe(
+  dplyr::group_by(sd_label, sd_sd_mean) %>%
+  dplyr::reframe(
     samples = 1000,
     bias_dist = "norm",
-    bias_location = runif(1000, -bias_limit, bias_limit),
-    bias_scale = exp(runif(1000, -log(conf_range), log(conf_range))),
+    bias_location = stats::runif(1000, -bias_limit, bias_limit),
+    bias_scale = exp(stats::runif(1000, -log(conf_range), log(conf_range))),
     sharpness_dist = "lnorm4",
-    sharpness_location = exp(runif(1000, -log(conf_range), log(conf_range))),
-    sharpness_scale = runif(1000, 0, sd_sd_mean)
+    sharpness_location = exp(stats::runif(1000, -log(conf_range), log(conf_range))),
+    sharpness_scale = stats::runif(1000, 0, sd_sd_mean)
   )
 ```
 
@@ -121,14 +105,14 @@ collapses each estimator’s 1000 predictions back to one row of scores.
 
 ``` r
 
-sim = config %>% generate_simulation(true_value_fn = function(n) runif(n, -1, 1))
+sim = config %>% pitw::generate_simulation(true_value_fn = function(n) stats::runif(n, -1, 1))
 #> interfacer: development mode active (test environment).
 #> This message is displayed once every 8 hours.
 #> Warning: unexpected groups in the return value of generate_simulation(...):
-#> observed: sd_label+sd_sd_mean+samples+bias_dist+bias_location+bias_scale+sharpness_dist+sharpness_location+sharpness_scale+link+dist+run_id+calibration+adjust
-#> expected: <any>+dist+link+calibration+adjust
+#> observed: sd_label+sd_sd_mean+samples+bias_dist+bias_location+bias_scale+sharpness_dist+sharpness_location+sharpness_scale+link+dist+run_id+calibration
+#> expected: <any>+dist+link+calibration
 #> Warning: ireturn validation did not pass without changing the value.
-scores = sim %>% prediction_scores()
+scores = sim %>% pitw::prediction_scores()
 ```
 
 ## 2. The metrics
@@ -187,15 +171,15 @@ matches the spread of the errors.
 
 # Panel A: mean CRPS
 
-p2a = ggplot(
+p2a = ggplot2::ggplot(
   scores,
-  aes(x = calibration, y = mean_crps, colour = abs(bias))
+  ggplot2::aes(x = calibration, y = mean_crps, colour = abs(bias))
 ) +
-  geom_point() +
-  scale_x_log10() +
-  scale_color_viridis_c(name = "Absolute bias",option = "magma") +
-  geom_vline(xintercept = 1) +
-  annotate(
+  ggplot2::geom_point() +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_color_viridis_c(name = "Absolute bias",option = "magma") +
+  ggplot2::geom_vline(xintercept = 1) +
+  ggplot2::annotate(
     geom = "label",
     label = "conservative >",
     x = 1,
@@ -204,7 +188,7 @@ p2a = ggplot(
     vjust = 1.5,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "< overconfident",
     x = 1,
@@ -213,23 +197,23 @@ p2a = ggplot(
     vjust = 1.5,
     alpha = 0.75
   ) +
-  ylab("Mean CRPS") +
-  theme(aspect.ratio = 1) +
-  xlab("estimator SD/error SD")
+  ggplot2::ylab("Mean CRPS") +
+  ggplot2::theme(aspect.ratio = 1) +
+  ggplot2::xlab("estimator SD/error SD")
 
 # Panel B: baseline PIT-Wasserstein
 
-p2b = ggplot(
+p2b = ggplot2::ggplot(
   scores,
-  aes(x = calibration, y = B_pit, colour=abs(bias))
+  ggplot2::aes(x = calibration, y = B_pit, colour=abs(bias))
 ) +
-  geom_point() +
-  scale_x_log10() +
-  scale_color_viridis_c(name = "Absolute bias", option = "magma") +
-  xlab("estimator SD/error SD") +
-  geom_hline(yintercept = 0) +
-  geom_vline(xintercept = 1) +
-  annotate(
+  ggplot2::geom_point() +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_color_viridis_c(name = "Absolute bias", option = "magma") +
+  ggplot2::xlab("estimator SD/error SD") +
+  ggplot2::geom_hline(yintercept = 0) +
+  ggplot2::geom_vline(xintercept = 1) +
+  ggplot2::annotate(
     geom = "label",
     label = "< better",
     x = 1,
@@ -239,7 +223,7 @@ p2b = ggplot(
     angle = 90,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "conservative >",
     x = 1,
@@ -248,7 +232,7 @@ p2b = ggplot(
     vjust = 0.5,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "< overconfident",
     x = 1,
@@ -257,22 +241,22 @@ p2b = ggplot(
     vjust = 0.5,
     alpha = 0.75
   ) +
-  theme(aspect.ratio = 1) +
-  ylab(expression(B[pit]))
+  ggplot2::theme(aspect.ratio = 1) +
+  ggplot2::ylab(expression(B[pit]))
 
 # Panel C: undirected PIT-Wasserstein
 
-p3a = ggplot(
+p3a = ggplot2::ggplot(
   scores,
-  aes(x = calibration, y = U_pit, colour=sharpness_scale)
+  ggplot2::aes(x = calibration, y = U_pit, colour=sharpness_scale)
 ) +
-  geom_point() +
-  scale_x_log10() +
-  scale_color_viridis_c(name = "ĸ (CI variation)") +
-  xlab("estimator SD/error SD") +
-  geom_hline(yintercept = 0) +
-  geom_vline(xintercept = 1) +
-  annotate(
+  ggplot2::geom_point() +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_color_viridis_c(name = "ĸ (CI variation)") +
+  ggplot2::xlab("estimator SD/error SD") +
+  ggplot2::geom_hline(yintercept = 0) +
+  ggplot2::geom_vline(xintercept = 1) +
+  ggplot2::annotate(
     geom = "label",
     label = "< better",
     x = 1,
@@ -282,7 +266,7 @@ p3a = ggplot(
     angle = 90,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "conservative >",
     x = 1,
@@ -291,7 +275,7 @@ p3a = ggplot(
     vjust = 0.5,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "< overconfident",
     x = 1,
@@ -300,23 +284,23 @@ p3a = ggplot(
     vjust = 0.5,
     alpha = 0.75
   ) +
-  theme(aspect.ratio = 1) +
-  ylab(expression(U[pit])) #"undirected\nPIT wasserstein")
+  ggplot2::theme(aspect.ratio = 1) +
+  ggplot2::ylab(expression(U[pit])) #"undirected\nPIT wasserstein")
 
 # Panel D: directed PIT-Wasserstein
 
-p3b = ggplot(
+p3b = ggplot2::ggplot(
   scores,
-  aes(x = calibration, y = D_pit, colour=sharpness_scale)
+  ggplot2::aes(x = calibration, y = D_pit, colour=sharpness_scale)
 ) +
-  geom_point() +
-  scale_x_log10() +
+  ggplot2::geom_point() +
+  ggplot2::scale_x_log10() +
   # facet_wrap(~sd_label)+
-  scale_color_viridis_c(name = "ĸ (CI variation)") +
-  xlab("estimator SD/error SD") +
-  geom_hline(yintercept = 0) +
-  geom_vline(xintercept = 1) +
-  annotate(
+  ggplot2::scale_color_viridis_c(name = "ĸ (CI variation)") +
+  ggplot2::xlab("estimator SD/error SD") +
+  ggplot2::geom_hline(yintercept = 0) +
+  ggplot2::geom_vline(xintercept = 1) +
+  ggplot2::annotate(
     geom = "label",
     label = "overconfident >",
     x = 1,
@@ -326,7 +310,7 @@ p3b = ggplot(
     angle = 90,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "< conservative",
     x = 1,
@@ -336,7 +320,7 @@ p3b = ggplot(
     angle = 90,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "conservative >",
     x = 1,
@@ -345,7 +329,7 @@ p3b = ggplot(
     vjust = 0.5,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "< overconfident",
     x = 1,
@@ -354,8 +338,8 @@ p3b = ggplot(
     vjust = 0.5,
     alpha = 0.75
   ) +
-  theme(aspect.ratio = 1) +
-  ylab(expression(D[pit])) #"directed\nPIT wasserstein")
+  ggplot2::theme(aspect.ratio = 1) +
+  ggplot2::ylab(expression(D[pit])) #"directed\nPIT wasserstein")
 
 ## Combined 4 panel plot
 
@@ -411,14 +395,14 @@ reported intervals.
 ``` r
 
 
-ggplot(
+ggplot2::ggplot(
   scores,
-  aes(x = calibration, y = mean_coverage.0.5, colour=sharpness_scale)
+  ggplot2::aes(x = calibration, y = mean_coverage.0.5, colour=sharpness_scale)
 ) +
-  geom_point() +
-  geom_vline(xintercept = 1) +
-  geom_hline(yintercept = 0.5) +
-  annotate(
+  ggplot2::geom_point() +
+  ggplot2::geom_vline(xintercept = 1) +
+  ggplot2::geom_hline(yintercept = 0.5) +
+  ggplot2::annotate(
     geom = "label",
     label = "conservative >",
     x = 1,
@@ -428,7 +412,7 @@ ggplot(
     angle = 90,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "< overconfident",
     x = 1,
@@ -438,7 +422,7 @@ ggplot(
     angle = 90,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "conservative >",
     x = 1,
@@ -447,7 +431,7 @@ ggplot(
     vjust = 0.5,
     alpha = 0.75
   ) +
-  annotate(
+  ggplot2::annotate(
     geom = "label",
     label = "< overconfident",
     x = 1,
@@ -456,12 +440,12 @@ ggplot(
     vjust = 0.5,
     alpha = 0.75
   ) +
-  ylab("50% coverage probability") +
-  theme(aspect.ratio = 1) +
-  scale_color_viridis_c(name = "ĸ (CI variation)") +
-  scale_x_log10() +
-  coord_cartesian(ylim = c(0, 1)) +
-  xlab("estimator SD/error SD")
+  ggplot2::ylab("50% coverage probability") +
+  ggplot2::theme(aspect.ratio = 1) +
+  ggplot2::scale_color_viridis_c(name = "ĸ (CI variation)") +
+  ggplot2::scale_x_log10() +
+  ggplot2::coord_cartesian(ylim = c(0, 1)) +
+  ggplot2::xlab("estimator SD/error SD")
 ```
 
 ![](pit-w-metrics_files/figure-html/unnamed-chunk-5-1.png)

@@ -32,10 +32,13 @@ observed <- stats::qnorm(stats::ppoints(100))
 pitw::pit_w(true_value = observed, location = 0.5, scale = 0.7)
 ```
 
-    ## # A tibble: 1 × 5
-    ##   B_pit  U_pit  D_pit adjust link    
-    ##   <dbl>  <dbl>  <dbl> <chr>  <chr>   
-    ## 1 0.159 0.0556 0.0556 link   identity
+    ## # A tibble: 1 × 11
+    ##   n_predictions  bias universal_bias B_pit  U_pit  D_pit mean_pred_interval_wi…¹
+    ##           <int> <dbl>          <dbl> <dbl>  <dbl>  <dbl>                   <dbl>
+    ## 1           100   0.5         -0.318 0.159 0.0556 0.0556                   0.944
+    ## # ℹ abbreviated name: ¹​mean_pred_interval_width.0.5
+    ## # ℹ 4 more variables: mean_coverage.0.5_adj <dbl>, mean_coverage.0.5 <dbl>,
+    ## #   mean_coverage.0.95 <dbl>, mean_crps <dbl>
 
 The positive `D_pit` shows that the forecasts are too narrow after
 adjustment for the common shift. This example illustrates the scores.

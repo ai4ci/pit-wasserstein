@@ -1,19 +1,14 @@
-# Calculate a pit-wasserstein value for a single estimator
+# Calculate a pit-wasserstein value for a single parametrised estimator
 
 An estimator produces multiple parametrised probability distributions,
-from which we can calculate scores such as CPRS and PIT-W
+from which we can calculate scores such as CPRS and PIT-W. This function
+calculates one set of summary scores, assuming all the inptus are from
+the same estimator
 
 ## Usage
 
 ``` r
-pit_w(
-  true_value,
-  location,
-  scale,
-  dist = "norm",
-  link = "identity",
-  adjust = c("link", "probit")
-)
+pit_w(true_value, location, scale, dist = "norm", link = "identity")
 ```
 
 ## Arguments
@@ -28,7 +23,7 @@ pit_w(
 
 - scale:
 
-  The spread estimate of the probabilisitic prediction
+  The spread estimate of the probabilistic prediction
 
 - dist:
 
@@ -40,27 +35,22 @@ pit_w(
   A link function mapping the value space to a linear one, e.g.
   "identity", "log" (default `` `identity` `` \[character\])
 
-- adjust:
-
-  adjustment method for constructing the pit value (default
-  `` `link ` ``; allowed: `` `link `,`probit` ``)
-
 ## Value
 
-a one row data frame with:
+a one row data frame with minimally:
 
-- `U_pit` an undirected pit-wasserstein
+- `U_pit` an adjusted undirected pit-wasserstein
 
-- `D_pit` a directed pit-wasserstein
+- `D_pit` an adjusted directed pit-wasserstein
 
-- `B_pit` raw unadjusted undrected pit-wasserstein
+- `B_pit` baseline undirected pit-wasserstein
 
 ## Unit tests
 
 
 
 
-    scores = pit_w(0, qnorm(seq(1,199,2)/200, 0, 1), 1, dist = "norm", link="identity")
+    scores = pit_w(0, stats::qnorm(seq(1,199,2)/200, 0, 1), 1, dist = "norm", link="identity")
     testthat::expect_equal(scores$U_pit, 0)
 
     scores = pit_w(1, calibrated_locations(qlnorm4, 1, 1), 1, dist = "lnorm4", link="log")

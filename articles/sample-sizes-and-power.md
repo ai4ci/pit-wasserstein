@@ -2,27 +2,11 @@
 
 ``` r
 
-# library(pitw)
-devtools::load_all()
-#> ℹ Loading pitw
-library(ggplot2)
-library(dplyr)
-#> 
-#> Attaching package: 'dplyr'
-#> 
-#> The following objects are masked from 'package:stats':
-#> 
-#>     filter, lag
-#> 
-#> The following objects are masked from 'package:base':
-#> 
-#>     intersect, setdiff, setequal, union
-library(tidyr)
-source(.here("vignettes/setup.R"))
+source(pitw::.here("vignettes/setup.R"))
 .gg_pedantic(size = 0.5)
 #> Warning: The requested font(s): [Roboto], are not present on the system. Alternatives will be used.
 #> This warning is displayed once per session.
-fig_dir = .here("vignettes", "main", "fig")
+fig_dir = pitw::.here("vignettes", "main", "fig")
 set.seed(1001)
 ```
 
@@ -90,30 +74,30 @@ config = tidyr::crossing(
   dplyr::mutate(
     true_value = 0,
     bias_dist = "norm",
-    bias_scale = exp(runif(runs, -log(conf_range), log(conf_range))),
+    bias_scale = exp(stats::runif(runs, -log(conf_range), log(conf_range))),
     sharpness_dist = "lnorm4",
     sharpness_location = bias_scale * calibration,
     sharpness_scale = variability
   )
 
-sim = config %>% generate_simulation()
+sim = config %>% pitw::generate_simulation()
 #> interfacer: development mode active (test environment).
 #> This message is displayed once every 8 hours.
 #> Warning: unexpected groups in the return value of generate_simulation(...):
-#> observed: calibration+bias_location+samples+run+bias_dist+bias_scale+sharpness_dist+sharpness_location+sharpness_scale+link+dist+run_id+adjust
-#> expected: <any>+dist+link+calibration+adjust
+#> observed: calibration+bias_location+samples+run+bias_dist+bias_scale+sharpness_dist+sharpness_location+sharpness_scale+link+dist+run_id
+#> expected: <any>+dist+link+calibration
 #> Warning: ireturn validation did not pass without changing the value.
-scores = sim %>% prediction_scores()
+scores = sim %>% pitw::prediction_scores()
 
 scores = scores %>% 
-  mutate(
-    confidence = case_when(
+  dplyr::mutate(
+    confidence = dplyr::case_when(
       calibration < 1 ~ "overconfident",
       calibration > 1 ~ "conservative",
       TRUE ~ "calibrated"
     ) %>%
       factor(levels = c("conservative", "calibrated", "overconfident")),
-  bias = case_when(
+  bias = dplyr::case_when(
       bias_location == 0.5 ~ "medium",
       bias_location == 1 ~ "high",
       TRUE ~ "unbiased"
@@ -128,34 +112,34 @@ scores = scores %>%
 
 crit_b = pitw::b_pit_significance(NA, c(10,100,1000))
 
-plot1a = ggplot(scores, aes(y=B_pit, x = confidence, colour= bias, fill = bias))+
-  geom_boxplot(outliers=FALSE, alpha = 0.2)+
-  geom_hline(data = crit_b, aes(yintercept = critical_0.05), linetype="dashed")+
-  facet_wrap(~ n_predictions)+
-  ylab(expression(B[pit])) #"Baseline pit-w")+
-  xlab(NULL)
+plot1a = ggplot2::ggplot(scores, ggplot2::aes(y=B_pit, x = confidence, colour= bias, fill = bias))+
+  ggplot2::geom_boxplot(outliers=FALSE, alpha = 0.2)+
+  ggplot2::geom_hline(data = crit_b, ggplot2::aes(yintercept = critical_0.05), linetype="dashed")+
+  ggplot2::facet_wrap(~ n_predictions)+
+  ggplot2::ylab(expression(B[pit])) #"Baseline pit-w")+
+  ggplot2::xlab(NULL)
 #> <ggplot2::labels>List of 1
 #>  $ x: NULL
 #>  - attr(*, "class")= chr "gg"
 
 crit_d = pitw::d_pit_significance(NA, c(10,100,1000))
 
-plot1b = ggplot(scores, aes(y=D_pit, x = confidence, colour= bias, fill = bias))+
-  geom_boxplot(outliers=FALSE, alpha = 0.2)+
-  geom_hline(data = crit_d, aes(yintercept = critical_0.05), linetype="dashed")+
-  geom_hline(data = crit_d, aes(yintercept = -critical_0.05), linetype="dashed")+
-  facet_wrap(~ n_predictions)+
-  ylab(expression(D[pit])) + #"Directed pit-w")+
-  xlab(NULL)
+plot1b = ggplot2::ggplot(scores, ggplot2::aes(y=D_pit, x = confidence, colour= bias, fill = bias))+
+  ggplot2::geom_boxplot(outliers=FALSE, alpha = 0.2)+
+  ggplot2::geom_hline(data = crit_d, ggplot2::aes(yintercept = critical_0.05), linetype="dashed")+
+  ggplot2::geom_hline(data = crit_d, ggplot2::aes(yintercept = -critical_0.05), linetype="dashed")+
+  ggplot2::facet_wrap(~ n_predictions)+
+  ggplot2::ylab(expression(D[pit])) + #"Directed pit-w")+
+  ggplot2::xlab(NULL)
 
 crit_u = pitw::u_pit_significance(NA, c(10,100,1000))
 
-plot1c = ggplot(scores, aes(y=U_pit, x = confidence, colour= bias, fill = bias))+
-  geom_boxplot(outliers=FALSE, alpha = 0.2)+
-  geom_hline(data = crit_u, aes(yintercept = critical_0.05), linetype="dashed")+
-  facet_wrap(~ n_predictions)+
-  ylab(expression(U[pit]))+ #"Undirected pit-w")+
-  xlab(NULL)
+plot1c = ggplot2::ggplot(scores, ggplot2::aes(y=U_pit, x = confidence, colour= bias, fill = bias))+
+  ggplot2::geom_boxplot(outliers=FALSE, alpha = 0.2)+
+  ggplot2::geom_hline(data = crit_u, ggplot2::aes(yintercept = critical_0.05), linetype="dashed")+
+  ggplot2::facet_wrap(~ n_predictions)+
+  ggplot2::ylab(expression(U[pit]))+ #"Undirected pit-w")+
+  ggplot2::xlab(NULL)
 
 
 plot1 = plot1a+plot1b+plot1c+patchwork::plot_annotation(tag_levels = "A")+patchwork::plot_layout(guides = "collect",axes="collect_x", ncol=1)
@@ -190,20 +174,20 @@ For comparison, the two conventional summaries over the same simulation:
 
 ``` r
 
-ggplot(scores, aes(y=mean_coverage.0.5, x = confidence, colour= samples, fill = samples))+
-  geom_boxplot(outliers=FALSE, alpha = 0.2)+
-  facet_wrap(~ bias)+
-  ylab("mean 50% coverage")
+ggplot2::ggplot(scores, ggplot2::aes(y=mean_coverage.0.5, x = confidence, colour= samples, fill = samples))+
+  ggplot2::geom_boxplot(outliers=FALSE, alpha = 0.2)+
+  ggplot2::facet_wrap(~ bias)+
+  ggplot2::ylab("mean 50% coverage")
 ```
 
 ![](sample-sizes-and-power_files/figure-html/unnamed-chunk-4-1.png)
 
 ``` r
 
-ggplot(scores, aes(y=mean_crps, x = confidence, colour= samples, fill = samples))+
-  geom_boxplot(outliers=FALSE, alpha = 0.2)+
-  facet_wrap(~ bias)+
-  ylab("mean CRPS")
+ggplot2::ggplot(scores, ggplot2::aes(y=mean_crps, x = confidence, colour= samples, fill = samples))+
+  ggplot2::geom_boxplot(outliers=FALSE, alpha = 0.2)+
+  ggplot2::facet_wrap(~ bias)+
+  ggplot2::ylab("mean CRPS")
 ```
 
 ![](sample-sizes-and-power_files/figure-html/unnamed-chunk-5-1.png)
@@ -267,12 +251,12 @@ config = tidyr::crossing(
   ) %>%
   dplyr::group_by(calibration, `(σₑ/σₛ)`, panel, samples)
 
-sim = config %>% generate_simulation()
+sim = config %>% pitw::generate_simulation()
 #> Warning: unexpected groups in the return value of generate_simulation(...):
-#> observed: samples+run+panel+bias_location+calibration+sharpness_scale+bias_dist+bias_scale+sharpness_dist+sharpness_location+(σₑ/σₛ)+link+dist+run_id+adjust
-#> expected: <any>+dist+link+calibration+adjust
+#> observed: samples+run+panel+bias_location+calibration+sharpness_scale+bias_dist+bias_scale+sharpness_dist+sharpness_location+(σₑ/σₛ)+link+dist+run_id
+#> expected: <any>+dist+link+calibration
 #> Warning: ireturn validation did not pass without changing the value.
-scores = sim %>% prediction_scores()
+scores = sim %>% pitw::prediction_scores()
 
 crit_b = pitw::b_pit_significance(NA,floor(10^seq(1,3,length.out=100)))
 crit_d = pitw::d_pit_significance(NA,floor(10^seq(1,3,length.out=100)))
@@ -282,10 +266,10 @@ crit_u = pitw::u_pit_significance(NA,floor(10^seq(1,3,length.out=100)))
 ``` r
 
 
-plot_b = scores %>% ungroup() %>% group_by(samples, calibration, `(σₑ/σₛ)`, panel) %>% summarise(
-  q.0.05 = quantile(B_pit, 0.025),
-  q.0.5 = median(B_pit),
-  q.0.95 = quantile(B_pit, 0.975)
+plot_b = scores %>% dplyr::ungroup() %>% dplyr::group_by(samples, calibration, `(σₑ/σₛ)`, panel) %>% dplyr::summarise(
+  q.0.05 = stats::quantile(B_pit, 0.025),
+  q.0.5 = stats::median(B_pit),
+  q.0.95 = stats::quantile(B_pit, 0.975)
 )
 #> `summarise()` has regrouped the output.
 #> ℹ Summaries were computed grouped by samples, calibration, (σₑ/σₛ), and panel.
@@ -294,18 +278,18 @@ plot_b = scores %>% ungroup() %>% group_by(samples, calibration, `(σₑ/σₛ)`
 #> ℹ Use `summarise(.by = c(samples, calibration, (σₑ/σₛ), panel))` for
 #>   per-operation grouping (`?dplyr::dplyr_by`) instead.
 
-plot2a = ggplot(plot_b, aes(y=q.0.5,ymin=q.0.05,ymax=q.0.95, x = samples))+
-  geom_line(mapping=aes(colour=panel))+
-  geom_line(data=crit_b, mapping=aes(x=n_predictions, y=critical_0.05), linetype="dashed", inherit.aes = FALSE)+
-  geom_ribbon(mapping=aes(fill=panel),alpha=0.2)+
-  scale_x_log10(n.breaks=9)+
-  ylab(expression(B[pit])) + #"Baseline pit-w")+
+plot2a = ggplot2::ggplot(plot_b, ggplot2::aes(y=q.0.5,ymin=q.0.05,ymax=q.0.95, x = samples))+
+  ggplot2::geom_line(mapping=ggplot2::aes(colour=panel))+
+  ggplot2::geom_line(data=crit_b, mapping=ggplot2::aes(x=n_predictions, y=critical_0.05), linetype="dashed", inherit.aes = FALSE)+
+  ggplot2::geom_ribbon(mapping=ggplot2::aes(fill=panel),alpha=0.2)+
+  ggplot2::scale_x_log10(n.breaks=9)+
+  ggplot2::ylab(expression(B[pit])) + #"Baseline pit-w")+
   .gg_narrow(45)
 
-plot_d = scores %>% ungroup() %>% group_by(samples, calibration, `(σₑ/σₛ)`, panel) %>% summarise(
-  q.0.025 = quantile(D_pit, 0.025),
-  q.0.5 = median(D_pit),
-  q.0.975 = quantile(D_pit, 0.975)
+plot_d = scores %>% dplyr::ungroup() %>% dplyr::group_by(samples, calibration, `(σₑ/σₛ)`, panel) %>% dplyr::summarise(
+  q.0.025 = stats::quantile(D_pit, 0.025),
+  q.0.5 = stats::median(D_pit),
+  q.0.975 = stats::quantile(D_pit, 0.975)
 )
 #> `summarise()` has regrouped the output.
 #> ℹ Summaries were computed grouped by samples, calibration, (σₑ/σₛ), and panel.
@@ -314,20 +298,20 @@ plot_d = scores %>% ungroup() %>% group_by(samples, calibration, `(σₑ/σₛ)`
 #> ℹ Use `summarise(.by = c(samples, calibration, (σₑ/σₛ), panel))` for
 #>   per-operation grouping (`?dplyr::dplyr_by`) instead.
 
-plot2b = ggplot(plot_d, aes(y=q.0.5,ymin=q.0.025,ymax=q.0.975, x = samples))+
-  geom_line(mapping=aes(colour=panel))+
-  geom_line(data=crit_d, mapping=aes(x=n_predictions, y=critical_0.05), linetype="dashed", inherit.aes = FALSE)+
-  geom_line(data=crit_d, mapping=aes(x=n_predictions, y=-critical_0.05), linetype="dashed", inherit.aes = FALSE)+
-  geom_ribbon(mapping=aes(fill=panel),alpha=0.2)+
-  geom_hline(yintercept = 0)+
-  scale_x_log10(n.breaks=9)+
-  ylab(expression(D[pit])) + #"Directed pit-w")+
+plot2b = ggplot2::ggplot(plot_d, ggplot2::aes(y=q.0.5,ymin=q.0.025,ymax=q.0.975, x = samples))+
+  ggplot2::geom_line(mapping=ggplot2::aes(colour=panel))+
+  ggplot2::geom_line(data=crit_d, mapping=ggplot2::aes(x=n_predictions, y=critical_0.05), linetype="dashed", inherit.aes = FALSE)+
+  ggplot2::geom_line(data=crit_d, mapping=ggplot2::aes(x=n_predictions, y=-critical_0.05), linetype="dashed", inherit.aes = FALSE)+
+  ggplot2::geom_ribbon(mapping=ggplot2::aes(fill=panel),alpha=0.2)+
+  ggplot2::geom_hline(yintercept = 0)+
+  ggplot2::scale_x_log10(n.breaks=9)+
+  ggplot2::ylab(expression(D[pit])) + #"Directed pit-w")+
   .gg_narrow(45)
 
-plot_u = scores %>% ungroup() %>% group_by(samples, calibration, `(σₑ/σₛ)`, panel) %>% summarise(
-  q.0.05 = quantile(U_pit, 0.025),
-  q.0.5 = median(U_pit),
-  q.0.95 = quantile(U_pit, 0.975)
+plot_u = scores %>% dplyr::ungroup() %>% dplyr::group_by(samples, calibration, `(σₑ/σₛ)`, panel) %>% dplyr::summarise(
+  q.0.05 = stats::quantile(U_pit, 0.025),
+  q.0.5 = stats::median(U_pit),
+  q.0.95 = stats::quantile(U_pit, 0.975)
 )
 #> `summarise()` has regrouped the output.
 #> ℹ Summaries were computed grouped by samples, calibration, (σₑ/σₛ), and panel.
@@ -336,15 +320,15 @@ plot_u = scores %>% ungroup() %>% group_by(samples, calibration, `(σₑ/σₛ)`
 #> ℹ Use `summarise(.by = c(samples, calibration, (σₑ/σₛ), panel))` for
 #>   per-operation grouping (`?dplyr::dplyr_by`) instead.
 
-plot2c = ggplot(plot_u, aes(y=q.0.5,ymin=q.0.05,ymax=q.0.95, x = samples))+
-  geom_line(mapping=aes(colour=panel))+
-  geom_line(data=crit_u, mapping=aes(x=n_predictions, y=critical_0.05), linetype="dashed", inherit.aes = FALSE)+
-  geom_ribbon(mapping=aes(fill=panel),alpha=0.2)+
-  scale_x_log10(n.breaks=9)+
-  ylab(expression(U[pit])) + #"Undirected pit-w")+
+plot2c = ggplot2::ggplot(plot_u, ggplot2::aes(y=q.0.5,ymin=q.0.05,ymax=q.0.95, x = samples))+
+  ggplot2::geom_line(mapping=ggplot2::aes(colour=panel))+
+  ggplot2::geom_line(data=crit_u, mapping=ggplot2::aes(x=n_predictions, y=critical_0.05), linetype="dashed", inherit.aes = FALSE)+
+  ggplot2::geom_ribbon(mapping=ggplot2::aes(fill=panel),alpha=0.2)+
+  ggplot2::scale_x_log10(n.breaks=9)+
+  ggplot2::ylab(expression(U[pit])) + #"Undirected pit-w")+
   .gg_narrow(45)
 
-plot2 = plot2a+plot2b+plot2c+patchwork::plot_annotation(tag_levels = "A")+patchwork::plot_layout(guides = "collect",axes="collect_x", ncol=3)&theme(legend.position = "bottom")
+plot2 = plot2a+plot2b+plot2c+patchwork::plot_annotation(tag_levels = "A")+patchwork::plot_layout(guides = "collect",axes="collect_x", ncol=3)&ggplot2::theme(legend.position = "bottom")
 
 .gg_save_as(
   plot2,
@@ -387,9 +371,9 @@ scores |>
   dplyr::group_by(samples) |>
   dplyr::summarise(
     replicates = dplyr::n(),
-    B = mean(b_pit_significance(B_pit, samples)$p_value < 0.05),
-    D = mean(d_pit_significance(D_pit, samples)$p_value < 0.05),
-    U = mean(u_pit_significance(U_pit, samples)$p_value < 0.05)
+    B = mean(pitw::b_pit_significance(B_pit, samples)$p_value < 0.05),
+    D = mean(pitw::d_pit_significance(D_pit, samples)$p_value < 0.05),
+    U = mean(pitw::u_pit_significance(U_pit, samples)$p_value < 0.05)
   )
 #> # A tibble: 2 × 5
 #>   samples replicates     B     D     U
